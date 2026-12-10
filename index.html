@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebastián E. Reyes Lillo</title>
+<style>:root{--bg:#f6f3ec;--text:#1a1714;--muted:#5c564c;--line:rgb(26 23 20 / .14);--accent:#2f5d4a;--nav:rgb(246 243 236 / .94);--chip:#e7efe9;color-scheme:light}
+html[data-theme="dark"]{--bg:#10131a;--text:#eef1f4;--muted:#9aa3ad;--line:rgb(238 241 244 / .12);--accent:#8fd0ea;--nav:rgb(16 19 26 / .94);--chip:#182028;color-scheme:dark}
+body{transition:background-color .2s ease,color .2s ease}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+nav{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+padding:1rem 6vw;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+background:var(--nav);border-bottom:1px solid var(--line)}
+nav a{color:inherit;text-decoration:none}
+nav a:focus-visible,.contact a:focus-visible,a:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+nav .links{display:flex;flex-wrap:wrap;gap:.7rem 1.1rem}
+nav .tools{display:flex;gap:.4rem;margin-left:auto}
+nav .tools button{font:inherit;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:inherit;border:1px solid var(--line);padding:.35rem .55rem;cursor:pointer}
+nav .tools button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+nav .tools button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.hero{padding:4.2rem 6vw 2.2rem;max-width:52rem}
+.eyebrow{color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;margin:0 0 .8rem}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:.94;letter-spacing:-.04em;font-weight:560;margin:0}
+.role{margin:.7rem 0 .4rem;font-size:1.15rem}
+.lede,.note{color:var(--muted);line-height:1.55;max-width:40rem}
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 2rem;margin:1.6rem 0 0;max-width:42rem}
+.contact div{border-top:1px solid var(--line);padding-top:.55rem}
+.contact dt{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.contact dd{margin:.25rem 0 0}
+.contact a{color:var(--accent)}
+section{padding:2.4rem 6vw 2.8rem;scroll-margin-top:4.2rem}
+h2{display:flex;align-items:center;gap:.8rem;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:650;margin:0 0 1.2rem}
+.rule{display:block;width:2.2rem;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+h2.in .rule{transform:scaleX(1);transition:transform .7s ease}
+.sub{margin:1.4rem 0 .6rem;font-size:1rem;font-weight:600}
+.people{display:grid;gap:.7rem}
+.card{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.9rem;align-items:start;padding:.9rem 0;border-top:1px solid var(--line)}
+.ava{width:3rem;height:3rem;display:grid;place-items:center;background:var(--chip);color:var(--accent);font-size:.85rem;letter-spacing:.04em}
+.card h3{margin:0 0 .2rem;font-size:1.05rem}
+.card p,.proj p,.pa{margin:0;color:var(--muted);line-height:1.45;font-size:.95rem}
+.meta{margin-top:.3rem !important;font-size:.8rem !important;letter-spacing:.04em;text-transform:uppercase;color:var(--accent) !important}
+.pubs{list-style:none;margin:0;padding:0}
+.pubs li{padding:.85rem 0;border-top:1px solid var(--line)}
+.pt{margin:0 0 .25rem;font-size:1.02rem;line-height:1.35}
+.pt a{color:inherit}
+.projs{display:grid;gap:0}
+.proj{padding:1rem 0;border-top:1px solid var(--line);max-width:46rem}
+.proj h3{margin:.25rem 0 .35rem;font-size:1.15rem;letter-spacing:-.02em;font-weight:560}
+.courses{list-style:none;margin:0;padding:0;max-width:46rem}
+.courses li{display:grid;grid-template-columns:8.5rem minmax(0,1fr) auto;gap:.8rem;align-items:baseline;padding:.7rem 0;border-top:1px solid var(--line)}
+.courses span,.courses em{color:var(--muted);font-style:normal;font-size:.92rem}
+footer{padding:1.2rem 6vw 2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+footer a{color:inherit}
+[data-in]{opacity:0;transform:translateY(.7rem)}
+[data-in].in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease;transition-delay:calc(var(--i,0)*40ms)}
+@media(max-width:800px){
+  .contact,.courses li{grid-template-columns:1fr}
+  nav{font-size:.62rem;letter-spacing:.08em}
+}
+canvas.bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body{background:transparent}
+.hero,main,footer{position:relative;z-index:1}
+html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.card,.pubs li,.proj,.courses li,footer){
+  background:rgb(246 243 236 / .94);
+  box-shadow:0 0 1.15rem .7rem rgb(246 243 236 / .8);
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body{transition:none}
+  [data-in],.rule{opacity:1;transform:none;transition:none}
+}
+
+</style>
+</head>
+<body>
+<canvas class="bg" id="field" aria-hidden="true"></canvas>
+<nav>
+  <a href="#inicio">Reyes Lillo</a>
+  <div class="links">
+    <a href="#inicio" data-i18n="nav-contact">Contacto</a>
+    <a href="#personas" data-i18n="nav-people">Personas</a>
+    <a href="#publicaciones" data-i18n="nav-pubs">Publicaciones</a>
+    <a href="#proyectos" data-i18n="nav-projects">Proyectos</a>
+    <a href="#cursos" data-i18n="nav-courses">Cursos</a>
+    <a href="#noticias" data-i18n="nav-news">Noticias</a>
+  </div>
+  <div class="tools">
+    <button type="button" id="lang" aria-pressed="false">EN</button>
+    <button type="button" id="theme" aria-pressed="false">Oscuro</button>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <p class="eyebrow" data-i18n="eyebrow">Departamento de Física y Astronomía · Universidad Andrés Bello</p>
+  <h1>Sebastián E. Reyes Lillo</h1>
+  <p class="role" data-i18n="role">Profesor titular</p>
+  <p class="lede" data-i18n="lede">Desde junio de 2024. Antes, profesor asociado (2020–2024) y profesor asistente (2017–2020) en el mismo departamento.</p>
+  <dl class="contact">
+    <div><dt data-i18n="address">Dirección</dt><dd>Sazié 2212, Santiago, 837-0136, Chile</dd></div>
+    <div><dt data-i18n="email">Correo</dt><dd><a href="mailto:sebastian.reyes@unab.cl">sebastian.reyes@unab.cl</a></dd></div>
+    <div><dt data-i18n="phone">Teléfono</dt><dd>+56 2 2661 8329 · +56 9 4570 1090</dd></div>
+    <div><dt data-i18n="profiles">Perfiles</dt><dd><a href="https://orcid.org/0000-0003-0012-9958">ORCID</a> · <a href="https://scholar.google.com/citations?user=ohAMB68AAAAJ">Google Scholar</a></dd></div>
+  </dl>
+</header>
+<main>
+  <section id="personas">
+    <h2 data-in><span class="rule"></span><span data-i18n="nav-people">Personas</span></h2>
+    <p class="note" data-in data-i18n="people-note">Alumnos, postdocs y personal técnico, presentes y pasados.</p>
+    <div class="people"><h3 class="sub" data-i18n="current">En el grupo</h3><article class="card" data-in style="--i:0">
+          <span class="ava" aria-hidden="true">JC</span>
+          <div><h3>Javiera Cabezas</h3><p>Javiera Cabezas, ANID Technical Personnel, Andres Bello Univ</p><p class="meta">04/2026 · <span data-i18n="status-now">En el grupo</span></p></div>
+        </article><article class="card" data-in style="--i:1">
+          <span class="ava" aria-hidden="true">EF</span>
+          <div><h3>Esteban Flores</h3><p>Esteban Flores, PhD Molecular Physical Chemistry, Andres Bello Univ</p><p class="meta">01/2025 · <span data-i18n="status-now">En el grupo</span></p></div>
+        </article><article class="card" data-in style="--i:2">
+          <span class="ava" aria-hidden="true">ES</span>
+          <div><h3>Emilio Shigueru</h3><p>Emilio Shigueru, PhD Molecular Physical Chemistry, Andres Bello Univ</p><p class="meta">01/2024 · <span data-i18n="status-now">En el grupo</span></p></div>
+        </article><article class="card" data-in style="--i:3">
+          <span class="ava" aria-hidden="true">JF</span>
+          <div><h3>Julian Faundez</h3><p>Julian Faundez, ANID Postdoc 3240320, Physical Sciences, Andres Bello Univ</p><p class="meta">04/2024-03/2027 · <span data-i18n="status-now">En el grupo</span></p></div>
+        </article><article class="card" data-in style="--i:4">
+          <span class="ava" aria-hidden="true">EI</span>
+          <div><h3>Esteban Iriarte</h3><p>Esteban Iriarte, ANID Technical Personnel, Andres Bello Univ</p><p class="meta">04/2025-03/2026 · <span data-i18n="status-now">En el grupo</span></p></div>
+        </article><h3 class="sub" data-i18n="past">Pasados</h3><article class="card" data-in style="--i:0">
+          <span class="ava" aria-hidden="true">DM</span>
+          <div><h3>Diego Munoz</h3><p>Diego Munoz, Bachelor in Physics, Andres Bello Univ</p><p class="meta">01/2025-01/2026 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:1">
+          <span class="ava" aria-hidden="true">JC</span>
+          <div><h3>Jose Cuevas</h3><p>Jose Cuevas, PhD Physical Sciences, Andres Bello Univ</p><p class="meta">03/2022-03-2026 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:2">
+          <span class="ava" aria-hidden="true">LK</span>
+          <div><h3>Liz K. Camayo</h3><p>Liz K. Camayo, ANID Technical Personnel, Andres Bello Univ</p><p class="meta">04/2024-03/2026 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:3">
+          <span class="ava" aria-hidden="true">SF</span>
+          <div><h3>Sebastian Filipini</h3><p>Sebastian Filipini, ANID Technical Personnel, Andres Bello Univ</p><p class="meta">04/2024-03/2025 · <span data-i18n="status-past">Pasado</span></p></div>
+        </article><article class="card" data-in style="--i:4">
+          <span class="ava" aria-hidden="true">AR</span>
+          <div><h3>Abdul Reyes</h3><p>Abdul Reyes, ANID Postdoc 3220460, Physical Sciences, Andres Bello Univ</p><p class="meta">04/2022-03/2025 · <span data-i18n="status-past">Pasado</span></p></div>
+        </article><article class="card" data-in style="--i:5">
+          <span class="ava" aria-hidden="true">RE</span>
+          <div><h3>Rodrigo Encina</h3><p>Rodrigo Encina, Bachelor in Physics, Andres Bello Univ</p><p class="meta">01/2024-01/2025 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:6">
+          <span class="ava" aria-hidden="true">FB</span>
+          <div><h3>Felipe Briones</h3><p>Felipe Briones, Bachelor in Physics, Andres Bello Univ</p><p class="meta">04/2023-01/2025 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:7">
+          <span class="ava" aria-hidden="true">KM</span>
+          <div><h3>Kevin Martinez</h3><p>Kevin Martinez, Bachelor in Physics, Andres Bello Univ</p><p class="meta">01/2024-01/2025 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">FM</span>
+          <div><h3>Felipe Moreno</h3><p>Felipe Moreno, ANID Technical Personnel, Andres Bello Univ</p><p class="meta">04/2022-03/2024 · <span data-i18n="status-past">Pasado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">CC</span>
+          <div><h3>Carlos Cruz</h3><p>Carlos Cruz, ANID Postdoc 3210314, Chemical Sciences, Andres Bello Univ</p><p class="meta">04/2021-03/2024 · <span data-i18n="status-past">Pasado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">LK</span>
+          <div><h3>Liz K. Camayo</h3><p>Liz K. Camayo, PhD Molecular Physical Chemistry, Andres Bello Univ</p><p class="meta">10/2019-04/2024 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">TM</span>
+          <div><h3>Tomas Miranda</h3><p>Tomas Miranda, Bachelor in Physics, Andres Bello Univ</p><p class="meta">07/2022-12/2023 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">NF</span>
+          <div><h3>Nicolas Forero</h3><p>Nicolas Forero, PhD Molecular Physical Chemistry, Andres Bello Univ</p><p class="meta">03/2019-03/2023 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">FQ</span>
+          <div><h3>Felipe Quinteros</h3><p>Felipe Quinteros, Bachelor in Physics, Andres Bello Univ</p><p class="meta">07/2020-12/2021 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">NV</span>
+          <div><h3>Nicolas Varas</h3><p>Nicolas Varas, Bachelor in Physics, Andres Bello Univ</p><p class="meta">03/2019-12/2021 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article><article class="card" data-in style="--i:8">
+          <span class="ava" aria-hidden="true">SN</span>
+          <div><h3>Silvio Narvaez</h3><p>Silvio Narvaez, Bachelor in Physics, Andres Bello Univ</p><p class="meta">03/2018-10/2018 · <span data-i18n="status-grad">Al salir: graduado</span></p></div>
+        </article></div>
+  </section>
+  <section id="publicaciones">
+    <h2 data-in><span class="rule"></span><span data-i18n="nav-pubs">Publicaciones</span></h2>
+    <p class="note" data-in data-i18n="pubs-note">Autores y referencia tal como figuran en el CV. El enlace DOI aparece solo cuando ya estaba identificado.</p>
+    <ol class='pubs'><li data-in><p class="pt">AlterSeeK-Path: Systematic construction of generalized band-structure paths for displaying altermagnetic spin splitting</p><p class="pa">Y. Teng, M. Eshete, A. Urru, D. Seleznev, S. Y. Park, S. E. Reyes-Lillo, K. M. Rabe. Submitted to Computational Materials (2026)</p></li><li data-in><p class="pt">Systematic display of the spin splitting in band structures of representative altermagnetic crystals</p><p class="pa">M. Eshete, Y. Teng, A. Urru, D. Seleznev, S. Y. Park, S. E. Reyes-Lillo, K. M. Rabe. Submitted to PRB (2026)</p></li><li data-in><p class="pt">First-principles finite-size correction schemes for point defects of Cu3N</p><p class="pa">A. M. Reyes, S. E. Reyes-Lillo, E. Menéndez-Proupin. Submitted to PRB (2026)</p></li><li data-in><p class="pt">Persistent compensated ferrimagnetism in the molecular framework Cr(pyrazine)3</p><p class="pa">F. Aribot, M. A. Dunstan, N. J. Yutronkie, M. Kubus, L. Leyva-Parra, A. Viborg, S. Mossin, F. Wilhelm, V. Nassif, D. Pinkowicz, W. Wolański, L. B. Woodcock, S. Piligkos, J. Bendix, S. E. Reyes-Lillo, A. Rogalev, K. S. Pedersen. Nature Chemistry, 1 (2026)</p></li><li data-in><p class="pt">Ab initio study of manufacturing routes of the Cantor High Entropy Alloys: Magnetic and Thermodynamic Properties</p><p class="pa">A. M. Reyes, A. D. Herrera Atal, J. Y. Aguilar-Hurtado, N. Amigo, S. E. Reyes-Lillo, K. Paredes-Gil. Computational Condensed Matter e01256 (2026)</p></li><li data-in><p class="pt">Unraveling Defect-Dependent Conductivity-Type Switching in CuFe2O4 for Enhanced Photoelectrocatalytic Reduction of Benzaldehyde</p><p class="pa">Y.-C. Huang, J.-L. Fong, A. M. Reyes, S. E. Reyes-Lillo, C.-M. Jiang. In revision in ACS Applied Materials &amp; Interfaces 18(8), 12759 (2025)</p></li><li data-in><p class="pt">Interplay of Redox Non-Innocence and Symmetry Breaking in a 4d Coordination Framework</p><p class="pa">A. Viborg, M. A. Dunstan, A. F. Sapnik, F. Aribot, M. Kubus, N. J. Yutronkie, I. Zivkovic, K. Borup, Z. Li, L. Leyva-Parra, M. U. I. Cervera, D. Gracia, D. López-Alcalá, J. J. Baldoví, F. Wilhelm, V. Nassif, B. B. Iversen, M. Evangelisti, H. M Rønnow, S. E. Reyes-Lillo, A. Rogalev, K. S Pedersen. Journal of the American Chemical Society 148, 8 (2026)</p></li><li data-in><p class="pt">High-throughput screening of charge order induced ferroelectrics</p><p class="pa">J. Cuevas-Medina, Y. Qi, N. Stojic, S. E. Reyes-Lillo. Phys. Rev. B 112 (14), 144107 (2025)</p></li><li data-in><p class="pt">G-type antiferromagnetic is a multiferroic g-wave altermagnet</p><p class="pa">A. Urru, D. Seleznev, Y. Teng, S. Y. Park, S. E. Reyes-Lillo, K. M. Rabe. Phys. Rev. B 112 (10), 104411 (2025)</p></li><li data-in><p class="pt">High-Temperature Photoluminescence Enhancement up to 350 K of Monophase alpha-FAPbI3 Quantum Dots Synthesized via Tailored Hot Injection</p><p class="pa">N. A. Sasongko, S. A. Paramita, J. Heo, E. Park, S. E. Reyes-Lillo, J. Jang, M. Park. J. Phys. Chem. C 129, 34, 15342 (2025)</p></li><li data-in><p class="pt">Sign of the piezoelectric response in double-path ferroelectrics</p><p class="pa">Y. Qi, S. E. Reyes-Lillo, K. M. Rabe. Phys. Rev. B 111 (18), L180101 (2025)</p></li><li data-in><p class="pt">Room-temperature epitaxy of alpha-CH3NH3PbI3 halide perovskite by pulsed laser deposition</p><p class="pa">J. S. Solomon, T. Soto-Montero, Y. A. Birkhölzer, D. M. Cunha, W. Soltanpoor, M. Ledinsky, N. Orlov, E. C. Garnett, N. Forero-Correa, S. E. Reyes-Lillo, T. B. Haward, J. R.S. Lilly, L. M. Herz, G. Koster, G. Rijnders, L. Leppert, M. Morales-Masis. Nature Synthesis 4, 4, 432 (2025)</p></li><li data-in><p class="pt">Intrinsic inverse band gap versus polarization relation in ferroelectric materials</p><p class="pa">N. Forero-Correa, N. Varas-Salinas, T. M. Castillo, S. E. Reyes-Lillo. Phys. Rev. Mater. 9 (3), 034403 (2025)</p></li><li data-in><p class="pt">The Role of Size and Shape in Photoluminescence and Ultralow-Frequency Raman of Methylammonium Lead Iodide Perovskite Quantum Dots</p><p class="pa">N. A.Sasongko, Y. Jeong, S. Paramita, J. Heo, M. Oh, S. E. Reyes-Lillo, M. Park. The Journal of Physical Chemistry Letters 16, 1522 (2025)</p></li><li data-in><p class="pt">From achiral precursor to copper helical coordination polymers: magnetic properties and electronic structure</p><p class="pa">F. Rubio-Sepúlveda, S. Huechucura, C. Cruz, A. M. Reyes, S. E. Reyes-Lillo, J. Campo, D. Venegas-Yazigi, V. Paredes-Garcia. Crystal Growth &amp; Design 24, 17, 7002 (2024)</p></li><li data-in><p class="pt">Thermally and photoinduced spin-crossover behavior in Iron(II)-Silver(I) cyanido-bridged coordination polymers bearing acetylpyridine ligands</p><p class="pa">C. Cruz, et al., Inorganic Chemistry 63, 38, 17561 (2024)</p></li><li data-in><p class="pt">Effect of a flat band on a multiband two-dimensional Lieb lattice with intra-and interband interactions</p><p class="pa">J. Faúndez, S. G. Magalhães, P. S. Riseborough, S. E. Reyes-Lillo, Journal of Physics: Condensed Matter 36, 195601 (2024)</p></li><li data-in><p class="pt">Candidate ferroelectrics via ab initio high-throughput screening of polar materials</p><p class="pa">F. Ricci, S. E. Reyes-Lillo, S. A. Mack, J. B. Neaton, npj Computational Materials 10 (1), 15 (2024)</p></li><li data-in><p class="pt">Emergence of Rashba-/Dresselhaus effects in Ruddlesden–Popper halide perovskites with octahedral rotations</p><p class="pa">S. Krach, N. Forero-Correa, R.-I. Biega, S. E. Reyes-Lillo, L. Leppert, Journal of Physics: Condensed Matter 35, 174001 (2023)</p></li><li data-in><p class="pt">From an antiferromagnetic insulator to a strongly correlated metal in square-lattice MCl2(pyrazine)2 coordination solids</p><p class="pa">P. Perlepe, I. Oyarzabal, L. Voigt, M. Kubus, D. N. Woodruff, S. E. Reyes-Lillo, M. L. Aubrey, P. Negrier, M. Rouzieres, F. Wilhelm, A. Rogalev, J. B. Neaton, J. R. Long, C. Mathoniere, B. Vignolle, K. S. Pedersen, R. Clerac, Nature Communications 13, 5766, (2022)</p></li><li data-in><p class="pt">Full-Space Potential Gradient Driven Charge Migration inside BiFeO3 Photocathode</p><p class="pa">B. Tang, A. M. Reyes, E. Menéndez-Proupin, S. E. Reyes-Lillo, Y. Li and Z. Zhang, ACS Energy Letters 7, 10, 3492 (2022)</p></li><li data-in><p class="pt">Antiferroelectric negative capacitance from a structural phase transition in zirconia</p><p class="pa">M. Hoffmann, Z. Wang, N. Tasneem, A. Zubair, P. V. Ravindran, M. Tian, A. A. Gaskell, D. Triyoso, S. Consiglio, K. Tapily, R. Clark, J. Hur, S. S. K. Pentapati, S. K. Lim, M. Dopita, S. Yu, W. Chern, J. Kacher, S. E. Reyes-Lillo, D. Antoniadis, J. Ravichandran, S. Slesazeck, T. Mikolajick, A. I. Khan, Nature Communications 13, 1228 (2022)</p></li><li data-in><p class="pt">Understanding the Role of Oxygen and Hydrogen Defects in Modulating the Optoelectronic Properties of P-Type Metal Oxide Semiconductors</p><p class="pa">Z. Zhang, B. Liu, F. Quinteros, X. Zhai, Q. Wang, W. Han, E. Xie, S. E. Reyes-Lillo, J. K. Cooper, Chemistry of Materials 33, 7829 (2021)</p></li><li data-in><p class="pt">The Janovec-Kay-Dunn law for thickness scaling in ultra-thin antiferroelectric zirconia films</p><p class="pa">N. Tasneem, Y. Yousry, M. Tian, M. Dopita, S. E. Reyes-Lillo, J. Kacher, N. Bassiri-Gharb, A. Khan, Advanced Electronic Materials 7 2100485 (2021)</p></li><li data-in><p class="pt">The Electronic structure, optical properties, and PEC performance limitations of p-type CuBi2O4 Photocathode</p><p class="pa">J. K. Cooper, Z. Zhang, S. Roychoudhury, C.-M. Jiang, S. Gul, Y.-S. Liu, Karen. Bustillo, R. Dhall, A. Ceballos, J. Yano, D. Prendergast, S. E. Reyes-Lillo, Chemistry of Materials 33, 934 (2021)</p></li><li data-in><p class="pt">Revealing nanoscale Chemical heterogeneities in polycrystalline Mo-BiVO4 thin films</p><p class="pa">J. Eichhorn, S. E. Reyes-Lillo, S. Roychoudhury, S. Sallis, J. Weis, D. M. Larson, J. K. Cooper, I. D. Sharp, D. Prendergast, F. Toma, Small 16, 2001600 (2020)</p></li><li data-in><p class="pt">An automatically curated first-principles database of ferroelectrics</p><p class="pa">T. Smidt, S. Mack, S. E. Reyes-Lillo, A. Jain, and J. B. Neaton, Nature Scientific Data 7, 72 (2020)</p></li><li data-in><p class="pt">The Electronic Structure and Performance Bottlenecks of CuFeO2 Photocathodes</p><p class="pa">C.-M. Jiang, S. E. Reyes-Lillo, Y. Liang, Y.-S. Liu, G. Liu, F. Toma, D. Prendergast, I. D. Sharp, J. K. Cooper, Chem. Mater. 31, 2524 (2019)</p></li><li data-in><p class="pt">Ferroelectricity in [111]-oriented epitaxially strained SrTiO3 from first principles</p><p class="pa">S. E. Reyes-Lillo, K. M. Rabe and J. B Neaton, Phys. Rev. M 3, 030601(R) (2019)</p></li><li data-in><p class="pt">Formation of the layered conductive magnet CrCl2(pyrazine)2 through redox-active coordination chemistry</p><p class="pa">K. S. Pedersen, P. Perlepe, M. L. Aubrey, D. N. Woodruff, S. E. Reyes-Lillo, A. Reinholdt, L. Voigt, Z. Li, K. Borup, M. Rouzières, D. Samohvalov, F. Wilhelm, A. Rogalev, J. B. Neaton, J. R Long, R. Clérac, Nature Chemistry 10, 1056 (2018)</p></li><li data-in><p class="pt">Combinatorial Alloying Improves Bismuth Vanadate Photoanodes via Reduced Monoclinic Distortion</p><p class="pa">P. F. Newhouse, D. Guevarra, M. Umehara, S. E. Reyes-Lillo, L. Zhou, D. A. Boyd, S. K Suram, J. K. Cooper, J. A. Haber, J. B. Neaton, J. Gregoire, Energy &amp; Environmental Science 11, 2444 (2018)</p></li><li data-in><p class="pt">Physical Origins of the Transient Absorption Spectra and Dynamics in Thin Film Semiconductors: The Case of BiVO4</p><p class="pa">J. K. Cooper, S. E. Reyes-Lillo, L. Hess, C.-M. Jiang, J. B. Neaton, I. D. Sharp, The Journal of Physical Chemistry C 122 (36) 20642 (2018)</p></li><li data-in><p class="pt">Electron delocalization and charge mobility as a function of reduction in a metal–organic framework</p><p class="pa">M. L. Aubrey, B. M. Wiers, S. C. Andrews, T. Sakurai, S. E. Reyes-Lillo, S. M. Hamed, C.-J. Yu, L. E. Darago, J. A. Mason, J.-O. Baeg, F. Grandjean, G. J. Long, S. Seki, J. B. Neaton, P. Yang, and J. R. Long, Nature Materials 17, 625 (2018)</p></li><li data-in><p class="pt">Excited-state vibrational dynamics toward the polaron in methylammonium lead iodide perovskite</p><p class="pa">M. Park, A. J Neukirch, S. E. Reyes-Lillo, M. Lai, S. R. Ellis, D. Dietze, J. B. Neaton, P. Yang, S. Tretiak, R. A. Mathies, Nature Communications 9, 2525 (2018)</p></li><li data-in><p class="pt">Reducing Coercive-Field Scaling in Ferroelectric Thin Films via Orientation Control</p><p class="pa">Ruijuan Xu, Ran Gao, Sebastian E Reyes-Lillo, Sahar Saremi, Yongqi Dong, Hongling Lu, Zuhuang Chen, Xiaoyan Lu, Yajun Qi, Shang-Lin Hsu, Anoop R Damodaran, Hua Zhou, Jeffrey B Neaton, Lane W Martin, ACS Nano 12, 4736 (2018)</p></li><li data-in><p class="pt">Discovery and Characterization of a Pourbaix Stable, 1.8 eV Direct Gap Bismuth Manganate Photoanode</p><p class="pa">P. F. Newhouse, S. E. Reyes-Lillo, G. Li, L. Zhou, A. Shinde, D. Guevarra, S. Suram, E. Soedarmadji, M. H. Richter, X. Qu, K. Persson, J. B. Neaton, J. M. Gregoire, Chem. Mater. 29, 10027 (2017)</p></li><li data-in><p class="pt">Ferroelectricity in Pb$_1+</p><p class="pa">ZrO_3$ Thin Films</p></li><li data-in><p class="pt">Critical Role of Methylammonium Librational Motion in Methylammonium Lead Iodide (CH3NH3PbI3) Perovskite Photochemistry</p><p class="pa">M. Park, N. Kornienko, S. E. Reyes-Lillo, M. Lai, J. B. Neaton, P. Yang, and R. A. Mathies, Nano Lett., 17, 4151 (2017)</p></li><li data-in><p class="pt">Electric Field- and Strain- Induced Rashba Effect in Hybrid Halide Perovskites</p><p class="pa">L. Leppert, S. E. Reyes-Lillo, and J. B. Neaton, J. Phys. Chem. Lett. 7 (18), 3683 (2016)</p></li><li data-in><p class="pt"><a href="https://doi.org/10.1038/nenergy.2016.93">Facet-dependent photovoltaic efficiency variations in single grains of hybrid halide perovskite</a></p><p class="pa">S. Y Leblebici, L. Leppert, Y. Li, S. E. Reyes-Lillo, S. Wickenburg, E. Wong, J. Lee, M. Melli, D. Ziegler, D. K Angell, D. F. Ogletree, P. D. Ashby, F. M. Toma, J. B. Neaton, I. D. Sharp, A. Weber-Bargioni, Nature Energy 1, 16093 (2016)</p></li><li data-in><p class="pt">Effects of quantum confinement on excited state properties of SrTiO 3 from ab initio many-body perturbation theory</p><p class="pa">S. E Reyes-Lillo, T. Rangel, F. Bruneval, J. B Neaton, Phys. Rev. B 94, 041107(R) (2016)</p></li><li data-in><p class="pt">Lead-free antiferroelectric: xCaZrO3-(1-x)NaNbO3 system (0 ll x ll 0.10)</p><p class="pa">H. Shimizu, H. Guo, S. E. Reyes-Lillo, Y. Mizuno, K. M. Rabe and C. A. Randall, Dalton Trans. 44, 10763 (2015)</p></li><li data-in><p class="pt"><a href="https://doi.org/10.1103/PhysRevB.90.140103">Antiferroelectricity in thin film ZrO2 from first principles</a></p><p class="pa">S. E. Reyes-Lillo, K. F. Garrity and K. M. Rabe. Phys. Rev. B 90, 140103(R) (2014)</p></li><li data-in><p class="pt"><a href="https://doi.org/10.1103/PhysRevB.88.180102">Antiferroelectricity and ferroelectricity in epitaxially strained PbZrO3 from first principles</a></p><p class="pa">S. E. Reyes-Lillo and K. M. Rabe. Phys. Rev. B 88, 180102 (2013)</p></li></ol>
+  </section>
+  <section id="proyectos">
+    <h2 data-in><span class="rule"></span><span data-i18n="nav-projects">Proyectos</span></h2>
+    <div class="projs"><article class="proj" data-in>
+          <p class="meta">04/2026 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>First principles prediction of magnetoelectric multiferroic materials via high-throughput and artificial intelligence approaches</h3>
+          <p>ANID Fondecyt: Regular 1260824 (principal, 4 years, present)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">01/2025 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>Atomistic simulations with reduced human intervention</h3>
+          <p>Endowment I+D (principal, 1 year)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2023 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>Defects in two-dimensional materials and heterostructures</h3>
+          <p>ANID Fondecyt: Regular 1231487 (co-researcher, 4 years)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2022 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>Integrated high-throughput and first principles discovery and design of novel functional ferroelectrics</h3>
+          <p>ANID Fondecyt: Regular 1220986 (principal, 4 years)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">11/2018 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>First principles study of hexagonal strain for materials-by design and novel phenomena</h3>
+          <p>ANID Fondecyt: Iniciación 11180590 (principal, 3 years)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">12/2018 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>Understanding photoelectrochemical metal oxide semiconductor materials through the experiment -theory nexus to enable efficient energy conversion</h3>
+          <p>User proposal Molecular Foundry (co-researher 3 years, principal 1 year).</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2019 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>Ultrafast trapping dynamics of photoexcited carriers in metal oxide photoanode materials</h3>
+          <p>User proposal Molecular Foundry (co-researher, 1 year).</p>
+        </article><article class="proj" data-in>
+          <p class="meta">10/2017 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>First principles study of facet-dependent photovoltaic efficiency in hybrid halide perovskites</h3>
+          <p>User proposal Molecular Foundry (principal, 1 year).</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2017 · <span data-i18n="role-pi">Investigador principal o coinvestigador</span></p>
+          <h3>First principles study of halide perovskites for photovoltaic applications and novel phenomena</h3>
+          <p>Andres Bello Univ. Internal Project (principal, 2 years).</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2026 · <span data-i18n="role-sponsor">Investigador patrocinante</span></p>
+          <h3>Engineering Giant Electron-Phonon Coupling in 2D van der Waals Heterostructures</h3>
+          <p>ANID Fondecyt: Postdoctorado (PI: Wilver Muriel, 3 years, present)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2024 · <span data-i18n="role-sponsor">Investigador patrocinante</span></p>
+          <h3>Interplay of superconductivity, magnetism and exotic phases in heavy fermions systems - A synergetic approach based on effective and atomistic modeling</h3>
+          <p>ANID Fondecyt: Postdoctorado (PI: Julian Faundez, 3 years, present)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2023 · <span data-i18n="role-sponsor">Investigador patrocinante</span></p>
+          <h3>First principles rational design of perovskites for production of clean solar energy fuels</h3>
+          <p>ANID Fondecyt: Postdoctorado (PI: Abdul Reyes, 3 years)</p>
+        </article><article class="proj" data-in>
+          <p class="meta">04/2021 · <span data-i18n="role-sponsor">Investigador patrocinante</span></p>
+          <h3>Design of new metal organic frameworks with spin transition and photomagnetism</h3>
+          <p>ANID Fondecyt: Postdoctorado (PI: Carlos Cruz, 3 years)</p>
+        </article></div>
+  </section>
+  <section id="cursos">
+    <h2 data-in><span class="rule"></span><span data-i18n="courses">Cursos en la UNAB</span></h2>
+    <ul class='courses'><li data-in><span>Fall 2026</span><strong>Classical Mechanics</strong><em>(Bachelor)</em></li><li data-in><span>Fall 2026</span><strong>Mechanics of Rigid Solid</strong><em>(Bachelor)</em></li><li data-in><span>Spring 2025</span><strong>Topology in Solids</strong><em>(Research Seminar)</em></li><li data-in><span>Fall 2025</span><strong>Advanced Computational Simulation of Materials</strong><em>(Bachelor)</em></li><li data-in><span>Spring 2024</span><strong>Topology in Solids</strong><em>(Research Seminar)</em></li><li data-in><span>Fall 2024</span><strong>Advanced Computational Simulation of Materials</strong><em>(Bachelor)</em></li><li data-in><span>Spring 2023</span><strong>Classical Mechanics</strong><em>(Bachelor)</em></li><li data-in><span>Spring 2023</span><strong>Topology in Solids</strong><em>(Research Seminar)</em></li><li data-in><span>Spring 2022</span><strong>Topology in Solids</strong><em>(Research Seminar)</em></li><li data-in><span>Fall 2022</span><strong>Advanced Topics in Solid State</strong><em>(Doctorate)</em></li><li data-in><span>Fall 2022</span><strong>Condensed Matter Field Theory</strong><em>(Doctorate)</em></li><li data-in><span>Spring 2021</span><strong>Topology in Solids</strong><em>(Research Seminar)</em></li><li data-in><span>Fall 2021</span><strong>Advanced Topics</strong><em>(Doctorate)</em></li><li data-in><span>Fall 2021</span><strong>Solid State Physics</strong><em>(Bachelor)</em></li><li data-in><span>Spring 2020</span><strong>Classical Mechanics</strong><em>(Doctorate)</em></li><li data-in><span>Fall 2020</span><strong>Condensed Matter Field Theory</strong><em>(Doctorate)</em></li><li data-in><span>Spring 2019</span><strong>Classical Mechanics</strong><em>(Doctorate)</em></li><li data-in><span>Fall 2019</span><strong>Solid State Physics</strong><em>(Bachelor)</em></li><li data-in><span>Fall 2019</span><strong>Mathematical Methods</strong><em>(Doctorate)</em></li><li data-in><span>Spring 2018</span><strong>Topology in Solids</strong><em>(Research Seminar)</em></li><li data-in><span>Fall 2018</span><strong>Electromagnetism</strong><em>(Bachelor)</em></li><li data-in><span>Fall 2018</span><strong>Mechanics of Rigid Solid</strong><em>(Bachelor)</em></li></ul>
+  </section>
+  <section id="noticias">
+    <h2 data-in><span class="rule"></span><span data-i18n="nav-news">Noticias</span></h2>
+    <p class="note" data-in data-i18n="news">Por definir.</p>
+  </section>
+</main>
+<footer>
+  <span>Universidad Andrés Bello · Santiago</span>
+  <a href="mailto:sebastian.reyes@unab.cl">sebastian.reyes@unab.cl</a>
+</footer>
+
+
+<script>
+(function () {
+  const copy = {
+    es: {
+      "nav-contact": "Contacto", "nav-people": "Personas", "nav-pubs": "Publicaciones",
+      "nav-projects": "Proyectos", "nav-courses": "Cursos", "nav-news": "Noticias",
+      "courses": "Cursos en la UNAB",
+      "eyebrow": "Departamento de Física y Astronomía · Universidad Andrés Bello",
+      "role": "Profesor titular",
+      "lede": "Desde junio de 2024. Antes, profesor asociado (2020–2024) y profesor asistente (2017–2020) en el mismo departamento.",
+      "address": "Dirección", "email": "Correo", "phone": "Teléfono", "profiles": "Perfiles",
+      "people-note": "Alumnos, postdocs y personal técnico, presentes y pasados.",
+      "current": "En el grupo", "past": "Pasados",
+      "status-now": "En el grupo", "status-grad": "Al salir: graduado", "status-past": "Pasado",
+      "pubs-note": "Autores y referencia tal como figuran en el CV. El enlace DOI aparece solo cuando ya estaba identificado.",
+      "role-pi": "Investigador principal o coinvestigador",
+      "role-sponsor": "Investigador patrocinante",
+      "news": "Por definir.",
+      "theme-to-dark": "Oscuro", "theme-to-light": "Claro"
+    },
+    en: {
+      "nav-contact": "Contact", "nav-people": "People", "nav-pubs": "Publications",
+      "nav-projects": "Projects", "nav-courses": "Courses", "nav-news": "News",
+      "courses": "Courses at UNAB",
+      "eyebrow": "Department of Physics and Astronomy · Universidad Andrés Bello",
+      "role": "Full Professor",
+      "lede": "Since June 2024. Previously associate professor (2020–2024) and assistant professor (2017–2020) in the same department.",
+      "address": "Address", "email": "Email", "phone": "Phone", "profiles": "Profiles",
+      "people-note": "Students, postdocs, and technical staff, current and former.",
+      "current": "Current", "past": "Former",
+      "status-now": "Current", "status-grad": "On leaving: graduated", "status-past": "Former",
+      "pubs-note": "Authors and reference as listed in the CV. A DOI link appears only when it was already identified.",
+      "role-pi": "Principal or co-principal investigator",
+      "role-sponsor": "Sponsor investigator",
+      "news": "To be defined.",
+      "theme-to-dark": "Dark", "theme-to-light": "Light"
+    }
+  };
+  const root = document.documentElement;
+  const langBtn = document.getElementById("lang");
+  const themeBtn = document.getElementById("theme");
+  const browserLang = (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
+  const browserDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  let lang = localStorage.getItem("lang") || browserLang;
+  let theme = localStorage.getItem("theme") || (browserDark ? "dark" : "light");
+
+  function applyLang() {
+    root.lang = lang;
+    const pack = copy[lang];
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (pack[key]) el.textContent = pack[key];
+    });
+    langBtn.textContent = lang === "es" ? "EN" : "ES";
+    langBtn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    langBtn.setAttribute("aria-label", lang === "es" ? "Switch to English" : "Cambiar a español");
+    document.title = "Sebastián E. Reyes Lillo";
+    applyTheme();
+  }
+  function applyTheme() {
+    root.setAttribute("data-theme", theme);
+    const pack = copy[lang];
+    const toDark = theme !== "dark";
+    themeBtn.textContent = toDark ? pack["theme-to-dark"] : pack["theme-to-light"];
+    themeBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+    themeBtn.setAttribute("aria-label", toDark ? pack["theme-to-dark"] : pack["theme-to-light"]);
+  }
+  langBtn.addEventListener("click", () => {
+    lang = lang === "es" ? "en" : "es";
+    localStorage.setItem("lang", lang);
+    applyLang();
+  });
+  themeBtn.addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("theme", theme);
+    applyTheme();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (!localStorage.getItem("theme")) {
+      theme = e.matches ? "dark" : "light";
+      applyTheme();
+    }
+  });
+  applyLang();
+
+  const nodes = document.querySelectorAll("[data-in]");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    nodes.forEach((n) => n.classList.add("in"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  nodes.forEach((n) => io.observe(n));
+})();
+</script>
+
+<script>
+(function () {
+  const canvas = document.getElementById("field");
+  const ctx = canvas.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cols = 18, rows = 12, dots = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const hx = (c + 0.85) / (cols + 0.7) + (Math.random() - 0.5) * 0.012;
+    const hy = (r + 0.85) / (rows + 0.7) + (Math.random() - 0.5) * 0.012;
+    dots.push({ hx, hy, x: hx, y: hy, vx: (Math.random() - 0.5) * 0.0004, vy: (Math.random() - 0.5) * 0.0004 });
+  }
+  let pointer = null, running = !reduce;
+  let mx = 0.62, my = 0.38, lx = 0.62, ly = 0.38, hue = 32;
+  function size() {
+    canvas.width = innerWidth * devicePixelRatio;
+    canvas.height = innerHeight * devicePixelRatio;
+    canvas.style.width = innerWidth + "px";
+    canvas.style.height = innerHeight + "px";
+  }
+  function orbita(dark) {
+    for (const d of dots) {
+      let fx = (d.hx - d.x) * 0.012, fy = (d.hy - d.y) * 0.012;
+      if (pointer) {
+        const dx = d.x - pointer.x / innerWidth, dy = d.y - pointer.y / innerHeight;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.16 && dist > 0.001) {
+          const s = (1 - dist / 0.16) * 0.0024;
+          fx += (dx / dist) * s; fy += (dy / dist) * s;
+        }
+      }
+      d.vx = (d.vx + fx) * 0.92;
+      d.vy = (d.vy + fy) * 0.92;
+      d.x = Math.min(0.98, Math.max(0.02, d.x + d.vx));
+      d.y = Math.min(0.98, Math.max(0.02, d.y + d.vy));
+    }
+    ctx.lineWidth = 1;
+    const link = Math.min(innerWidth, innerHeight) * 0.09;
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const a = dots[i], b = dots[j];
+        const dist = Math.hypot((a.x - b.x) * innerWidth, (a.y - b.y) * innerHeight);
+        if (dist < link) {
+          ctx.strokeStyle = "rgba(47,93,74," + ((1 - dist / link) * 0.45) + ")";
+          ctx.beginPath();
+          ctx.moveTo(a.x * innerWidth, a.y * innerHeight);
+          ctx.lineTo(b.x * innerWidth, b.y * innerHeight);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = "#1a1714";
+      ctx.beginPath();
+      ctx.arc(dots[i].x * innerWidth, dots[i].y * innerHeight, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function halo() {
+    lx += (mx - lx) * 0.03;
+    ly += (my - ly) * 0.03;
+    if (!reduce) hue += 0.08;
+    ctx.globalCompositeOperation = "lighter";
+    const spots = [[lx, ly, 0.42, hue], [0.18 + lx * 0.25, 0.72, 0.36, hue + 50], [0.84, 1 - ly * 0.45, 0.32, hue + 95]];
+    for (const [x, y, rad, hh] of spots) {
+      const g = ctx.createRadialGradient(x * innerWidth, y * innerHeight, 0, x * innerWidth, y * innerHeight, rad * innerWidth);
+      g.addColorStop(0, "hsla(" + (hh % 360) + ",48%,46%,0.34)");
+      g.addColorStop(1, "hsla(" + (hh % 360) + ",40%,12%,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x * innerWidth, y * innerHeight, rad * innerWidth, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function frame() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    ctx.fillStyle = dark ? "#12100e" : "#f6f3ec";
+    ctx.fillRect(0, 0, innerWidth, innerHeight);
+    if (dark) halo(); else orbita(false);
+    if (running) requestAnimationFrame(frame);
+  }
+  addEventListener("pointermove", (e) => {
+    pointer = { x: e.clientX, y: e.clientY };
+    mx = e.clientX / innerWidth;
+    my = e.clientY / innerHeight;
+  });
+  addEventListener("resize", size);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) running = false;
+    else if (!reduce) { running = true; frame(); }
+  });
+  size();
+  frame();
+  if (reduce) running = false;
+})();
+</script>
+</body>
+</html>

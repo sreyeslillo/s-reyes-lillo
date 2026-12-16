@@ -20,17 +20,22 @@ nav .tools{display:flex;gap:.4rem;margin-left:auto}
 nav .tools button{font:inherit;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:inherit;border:1px solid var(--line);padding:.35rem .55rem;cursor:pointer}
 nav .tools button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 nav .tools button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
-.hero{padding:4.2rem 6vw 2.2rem;max-width:52rem}
+.shell{width:min(70rem,calc(100% - 12vw));margin-inline:auto}
+.hero{display:flex;align-items:flex-start;gap:2rem;padding:3.2rem 0 2.2rem}
+.portrait{width:11.5rem;height:auto;flex:none;background:transparent}
+.hero-copy{min-width:0;flex:1}
 .eyebrow{color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;margin:0 0 .8rem}
 h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:.94;letter-spacing:-.04em;font-weight:560;margin:0}
 .role{margin:.7rem 0 .4rem;font-size:1.15rem}
-.lede,.note{color:var(--muted);line-height:1.55;max-width:40rem}
-.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 2rem;margin:1.6rem 0 0;max-width:42rem}
+.lede,.note{color:var(--muted);line-height:1.55;max-width:50rem}
+.eyebrow,.role,h2,.sub{width:fit-content;max-width:100%}
+h1{width:fit-content;max-width:100%}
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 2rem;margin:1.6rem 0 0;max-width:50rem}
 .contact div{border-top:1px solid var(--line);padding-top:.55rem}
 .contact dt{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .contact dd{margin:.25rem 0 0}
 .contact a{color:var(--accent)}
-section{padding:2.4rem 6vw 2.8rem;scroll-margin-top:4.2rem}
+section{padding:2.4rem 0 2.8rem;scroll-margin-top:4.2rem}
 h2{display:flex;align-items:center;gap:.8rem;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:650;margin:0 0 1.2rem}
 .rule{display:block;width:2.2rem;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
 h2.in .rule{transform:scaleX(1);transition:transform .7s ease}
@@ -41,30 +46,47 @@ h2.in .rule{transform:scaleX(1);transition:transform .7s ease}
 .card h3{margin:0 0 .2rem;font-size:1.05rem}
 .card p,.proj p,.pa{margin:0;color:var(--muted);line-height:1.45;font-size:.95rem}
 .meta{margin-top:.3rem !important;font-size:.8rem !important;letter-spacing:.04em;text-transform:uppercase;color:var(--accent) !important}
-.pubs{list-style:none;margin:0;padding:0}
+.pubs{list-style:none;margin:0;padding:0;max-width:50rem}
 .pubs li{padding:.85rem 0;border-top:1px solid var(--line)}
 .pt{margin:0 0 .25rem;font-size:1.02rem;line-height:1.35}
 .pt a{color:inherit}
 .projs{display:grid;gap:0}
-.proj{padding:1rem 0;border-top:1px solid var(--line);max-width:46rem}
+.proj{padding:1rem 0;border-top:1px solid var(--line)}
 .proj h3{margin:.25rem 0 .35rem;font-size:1.15rem;letter-spacing:-.02em;font-weight:560}
-.courses{list-style:none;margin:0;padding:0;max-width:46rem}
+.courses{list-style:none;margin:0;padding:0}
 .courses li{display:grid;grid-template-columns:8.5rem minmax(0,1fr) auto;gap:.8rem;align-items:baseline;padding:.7rem 0;border-top:1px solid var(--line)}
+.courses li[hidden]{display:none}
 .courses span,.courses em{color:var(--muted);font-style:normal;font-size:.92rem}
-footer{padding:1.2rem 6vw 2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+footer{padding:1.2rem 0 2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.more{margin-top:1rem;font:inherit;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);padding:.55rem .85rem;cursor:pointer}
+.more:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 footer a{color:inherit}
 [data-in]{opacity:0;transform:translateY(.7rem)}
 [data-in].in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease;transition-delay:calc(var(--i,0)*40ms)}
+@media(min-width:1100px){
+  .people,.projs,.courses{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.6rem;align-items:start}
+  .people .sub{grid-column:1/-1}
+}
+@media(min-width:1400px){
+  .shell{width:min(76rem,calc(100% - 12vw))}
+  .people,.courses{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .projs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .courses li{grid-template-columns:1fr;gap:.15rem .8rem}
+  .courses em{justify-self:start}
+}
 @media(max-width:800px){
   .contact,.courses li{grid-template-columns:1fr}
   nav{font-size:.62rem;letter-spacing:.08em}
+  .hero{gap:1rem}
+  .portrait{width:6.75rem}
+  .hero h1{font-size:clamp(1.65rem,7.2vw,2.6rem)}
 }
 canvas.bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 body{background:transparent}
-.hero,main,footer{position:relative;z-index:1}
-html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.card,.pubs li,.proj,.courses li,footer){
-  background:rgb(246 243 236 / .94);
-  box-shadow:0 0 1.15rem .7rem rgb(246 243 236 / .8);
+.shell,.hero,main,footer{position:relative;z-index:1}
+html:not([data-theme="dark"]) :is(h1,.eyebrow,.role,.lede,.contact div,h2,.note,.sub,.card,.pubs li,.proj,.courses li,footer){
+  background:#f6f3ec;
+  box-shadow:0 0 .45rem .12rem #f6f3ec;
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -92,7 +114,10 @@ html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.car
   </div>
 </nav>
 
+<div class="shell">
 <header class="hero" id="inicio">
+  <img class="portrait" src="sebastian-reyes-lillo.png" width="560" height="747" alt="Retrato de Sebastián E. Reyes Lillo">
+  <div class="hero-copy">
   <p class="eyebrow" data-i18n="eyebrow">Departamento de Física y Astronomía · Universidad Andrés Bello</p>
   <h1>Sebastián E. Reyes Lillo</h1>
   <p class="role" data-i18n="role">Profesor titular</p>
@@ -103,6 +128,7 @@ html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.car
     <div><dt data-i18n="phone">Teléfono</dt><dd>+56 2 2661 8329 · +56 9 4570 1090</dd></div>
     <div><dt data-i18n="profiles">Perfiles</dt><dd><a href="https://orcid.org/0000-0003-0012-9958">ORCID</a> · <a href="https://scholar.google.com/citations?user=ohAMB68AAAAJ">Google Scholar</a></dd></div>
   </dl>
+  </div>
 </header>
 <main>
   <section id="personas">
@@ -247,6 +273,7 @@ html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.car
   <span>Universidad Andrés Bello · Santiago</span>
   <a href="mailto:sebastian.reyes@unab.cl">sebastian.reyes@unab.cl</a>
 </footer>
+</div>
 
 
 <script>
@@ -267,6 +294,7 @@ html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.car
       "role-pi": "Investigador principal o coinvestigador",
       "role-sponsor": "Investigador patrocinante",
       "news": "Por definir.",
+      "fold-more": "Ver el resto", "fold-less": "Ver menos",
       "theme-to-dark": "Oscuro", "theme-to-light": "Claro"
     },
     en: {
@@ -284,6 +312,7 @@ html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.car
       "role-pi": "Principal or co-principal investigator",
       "role-sponsor": "Sponsor investigator",
       "news": "To be defined.",
+      "fold-more": "Show the rest", "fold-less": "Show less",
       "theme-to-dark": "Dark", "theme-to-light": "Light"
     }
   };
@@ -333,6 +362,34 @@ html:not([data-theme="dark"]) :is(h1,.role,.lede,.contact div,h2,.note,.sub,.car
     }
   });
   applyLang();
+
+  [
+    ["#publicaciones .pubs", ":scope > li", 5],
+    ["#proyectos .projs", ":scope > .proj", 4],
+    ["#cursos .courses", ":scope > li", 4]
+  ].forEach(([sel, itemSel, keep]) => {
+    const list = document.querySelector(sel);
+    const extra = [...list.querySelectorAll(itemSel)].slice(keep);
+    if (!extra.length) return;
+    extra.forEach((el) => { el.hidden = true; });
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "more";
+    btn.setAttribute("aria-expanded", "false");
+    btn.dataset.i18n = "fold-more";
+    btn.textContent = copy[lang]["fold-more"];
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      extra.forEach((el) => {
+        el.hidden = open;
+        if (!open) el.classList.add("in");
+      });
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      btn.dataset.i18n = open ? "fold-more" : "fold-less";
+      btn.textContent = copy[lang][btn.dataset.i18n];
+    });
+    list.after(btn);
+  });
 
   const nodes = document.querySelectorAll("[data-in]");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {

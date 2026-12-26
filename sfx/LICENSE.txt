@@ -1,0 +1,5 @@
+Collect sounds in this folder are original synthesized tones made for this demo.
+They are free to use with the site.
+
+The earlier prototype used Kenney Sci-Fi Sounds (CC0, www.kenney.nl).
+Those files are no longer shipped here.

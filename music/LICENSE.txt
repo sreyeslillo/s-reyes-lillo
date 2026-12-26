@@ -1,0 +1,12 @@
+Instrumental loop generated locally with ACE-Step 1.5
+(https://github.com/ACE-Step/ACE-Step-1.5), using the SFT DiT model.
+Apache-2.0 / MIT weights.
+
+Caption used: cinematic hybrid orchestral electronic instrumental,
+serious epic mood, wide string ensemble, french horns, warm analog
+synth pads, deep drums with tight techno kick and clap, pulsing bass,
+spacious hall reverb, adventurous and solemn, polished game soundtrack,
+no vocals.
+
+This file is original output for this demo. It is not a copy of any
+commercial soundtrack.

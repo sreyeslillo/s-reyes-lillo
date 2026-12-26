@@ -14,10 +14,11 @@
   let dropFrom = 0, dropTo = 0, dropT = 0, cueTimer = 0, cam = 0;
   let primed = false, bank = [], music = null, lastPop = 0, steal = 0;
   let muteBtn = null, muted = localStorage.getItem("egg-mute") === "1";
-  let board = null, finishTimer = 0, saving = false;
+  let board = null, finishTimer = 0, saving = false, fadeRaf = 0, lead = null;
+  let playFrom = 0, playStarted = 0, playDur = 115.862;
   const speed = 640;
-  const drift = 74;
   const dropDur = 0.9;
+  const musicVol = 0.42;
 
   function skip(node) {
     const el = node.parentElement;
@@ -76,7 +77,7 @@
   }
 
   function setHud() {
-    hud.textContent = score + " · récord " + best + " · Esc para salir";
+    hud.textContent = score + " · récord " + best + " · flechas o WASD · Esc para salir";
   }
 
   function burst(el) {
@@ -132,7 +133,7 @@
     }
     if (!gained) return;
     score += gained;
-    if (words.length && words.every((word) => word.hit)) finishRun();
+    if (words.length && words.every((word) => word.hit)) finishRun(true);
     if (score > best) {
       best = score;
       localStorage.setItem("egg-best", String(best));
@@ -207,14 +208,44 @@
 
   function beginPlay() {
     if (!active) return;
-    playing = true;
-    if (ready) ready.remove();
-    ready = null;
-    soul.hidden = false;
-    hud.hidden = false;
-    setHud();
-    startMusic();
-    phase = "up";
+    let startedPlay = false;
+    const go = () => {
+      if (!active || startedPlay) return;
+      startedPlay = true;
+      playing = true;
+      if (ready) ready.remove();
+      ready = null;
+      soul.hidden = false;
+      hud.hidden = false;
+      setHud();
+      startMusic();
+      playFrom = cam;
+      playStarted = performance.now();
+      playDur = musicDuration();
+      phase = "up";
+    };
+    if (!music || (Number.isFinite(music.duration) && music.duration > 1)) {
+      go();
+      return;
+    }
+    const readyMeta = () => {
+      music.removeEventListener("loadedmetadata", readyMeta);
+      go();
+    };
+    music.addEventListener("loadedmetadata", readyMeta);
+    setTimeout(readyMeta, 800);
+  }
+
+  function musicDuration() {
+    if (music && Number.isFinite(music.duration) && music.duration > 1) return music.duration;
+    return 115.862;
+  }
+
+  function playProgress() {
+    if (music && Number.isFinite(music.duration) && music.duration > 1 && music.currentTime > 0) {
+      return Math.min(1, music.currentTime / music.duration);
+    }
+    return Math.min(1, (performance.now() - playStarted) / (playDur * 1000));
   }
 
   function startCue() {
@@ -248,10 +279,12 @@
       applyCam();
       return;
     }
-    setCam(cam - drift * dt);
-    if (cam <= 0) {
+    const t = playProgress();
+    setCam(playFrom * (1 - t));
+    if (t >= 1) {
       phase = "hold";
-      if (!finishTimer) finishTimer = setTimeout(finishRun, reduce() ? 400 : 1400);
+      setCam(0);
+      if (!finishTimer) finishTimer = setTimeout(() => finishRun(false), reduce() ? 240 : 500);
     }
   }
 
@@ -387,10 +420,17 @@
     note.textContent = "";
     rows.forEach((row, i) => {
       const item = document.createElement("li");
-      item.textContent = (i + 1) + "  " + row.name;
+      if (i === 0) item.className = "is-first";
+      const rank = document.createElement("span");
+      rank.className = "board-rank";
+      rank.textContent = String(i + 1);
+      const who = document.createElement("span");
+      who.className = "board-name";
+      who.textContent = row.name;
       const pts = document.createElement("span");
+      pts.className = "board-pts";
       pts.textContent = String(row.score);
-      item.append(pts);
+      item.append(rank, who, pts);
       list.append(item);
     });
   }
@@ -407,16 +447,16 @@
     }
   }
 
-  function finishRun() {
+  function finishRun(fade) {
     if (!active || board) return;
     playing = false;
     phase = "hold";
-    stopMusic();
+    stopMusic(Boolean(fade));
     if (soul) soul.hidden = true;
     if (hud) hud.hidden = true;
     board = document.createElement("div");
     board.className = "board";
-    board.innerHTML = '<div class="board-card"><p class="board-kicker">fin</p><p class="board-score"></p><form><label for="egg-name">nombre</label><input id="egg-name" name="name" maxlength="16" autocomplete="nickname" required><button type="submit">guardar</button></form><ol class="board-list"></ol><p class="board-note" aria-live="polite"></p><button type="button" class="board-close">salir</button></div>';
+    board.innerHTML = '<div class="board-card"><p class="board-kicker">highscore</p><p class="board-score"></p><form><label for="egg-name">nombre</label><input id="egg-name" name="name" maxlength="16" autocomplete="nickname" required><button type="submit">guardar</button></form><p class="board-rank-label">ranking</p><ol class="board-list"></ol><p class="board-note" aria-live="polite"></p><button type="button" class="board-close">salir</button></div>';
     board.querySelector(".board-score").textContent = String(score);
     board.querySelector("form").addEventListener("submit", onSaveScore);
     board.querySelector(".board-close").addEventListener("click", stop);
@@ -483,22 +523,54 @@
     }));
     music = new Audio(musicUrl);
     music.preload = "auto";
-    music.loop = true;
-    music.volume = 0.42;
+    music.loop = false;
+    music.volume = musicVol;
     music.muted = muted;
+    music.addEventListener("ended", onMusicEnded);
+  }
+
+  function onMusicEnded() {
+    if (!active || board || (phase !== "up" && phase !== "hold")) return;
+    phase = "hold";
+    setCam(0);
+    if (!finishTimer) finishTimer = setTimeout(() => finishRun(false), reduce() ? 240 : 500);
   }
 
   function startMusic() {
     if (!music) return;
+    cancelAnimationFrame(fadeRaf);
+    fadeRaf = 0;
+    music.loop = false;
+    music.volume = musicVol;
     music.currentTime = 0;
     music.muted = muted;
     music.play().catch(() => {});
   }
 
-  function stopMusic() {
+  function stopMusic(fade) {
     if (!music) return;
-    music.pause();
-    music.currentTime = 0;
+    cancelAnimationFrame(fadeRaf);
+    fadeRaf = 0;
+    if (!fade || muted || music.paused || music.ended) {
+      music.pause();
+      music.currentTime = 0;
+      music.volume = musicVol;
+      return;
+    }
+    const start = music.volume;
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / 700);
+      music.volume = start * (1 - t);
+      if (t < 1) fadeRaf = requestAnimationFrame(step);
+      else {
+        music.pause();
+        music.currentTime = 0;
+        music.volume = musicVol;
+        fadeRaf = 0;
+      }
+    };
+    fadeRaf = requestAnimationFrame(step);
   }
 
   function pop() {
@@ -535,10 +607,10 @@
     last = now;
     if (playing) {
       let dx = 0, dy = 0;
-      if (keys.has("ArrowLeft") || keys.has("a") || keys.has("A")) dx -= 1;
-      if (keys.has("ArrowRight") || keys.has("d") || keys.has("D")) dx += 1;
-      if (keys.has("ArrowUp") || keys.has("w") || keys.has("W")) dy -= 1;
-      if (keys.has("ArrowDown") || keys.has("s") || keys.has("S")) dy += 1;
+      if (keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("a") || keys.has("A")) dx -= 1;
+      if (keys.has("ArrowRight") || keys.has("KeyD") || keys.has("d") || keys.has("D")) dx += 1;
+      if (keys.has("ArrowUp") || keys.has("KeyW") || keys.has("w") || keys.has("W")) dy -= 1;
+      if (keys.has("ArrowDown") || keys.has("KeyS") || keys.has("s") || keys.has("S")) dy += 1;
       if (dx || dy) {
         const n = Math.hypot(dx, dy);
         x = Math.min(innerWidth - 10, Math.max(10, x + (dx / n) * speed * dt));
@@ -559,7 +631,7 @@
       if (e.key === "Escape" && down) stop();
       return;
     }
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "A", "d", "D", "w", "W", "s", "S", "PageUp", "PageDown", "Home", "End"].includes(e.key)) {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "A", "d", "D", "w", "W", "s", "S", "PageUp", "PageDown", "Home", "End"].includes(e.key) || ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyA", "KeyD", "KeyW", "KeyS"].includes(e.code)) {
       e.preventDefault();
     }
     if (e.key === "Escape" && down) {
@@ -571,8 +643,13 @@
       setMute(!muted);
       return;
     }
-    if (down) keys.add(e.key);
-    else keys.delete(e.key);
+    if (down) {
+      keys.add(e.key);
+      if (e.code) keys.add(e.code);
+    } else {
+      keys.delete(e.key);
+      if (e.code) keys.delete(e.code);
+    }
   }
 
   function start() {
@@ -586,6 +663,10 @@
     best = Number(localStorage.getItem("egg-best") || 0);
     bits = [];
     words = [];
+    lead = document.createElement("div");
+    lead.id = "egg-lead";
+    lead.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(lead, document.body.firstChild);
     runway = document.createElement("div");
     runway.id = "egg-runway";
     runway.setAttribute("aria-hidden", "true");
@@ -634,8 +715,10 @@
     if (!active) return;
     active = false;
     playing = false;
-    stopMusic();
+    stopMusic(false);
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(fadeRaf);
+    fadeRaf = 0;
     clearTimeout(cueTimer);
     cueTimer = 0;
     clearTimeout(finishTimer);
@@ -651,7 +734,8 @@
     if (muteBtn) muteBtn.remove();
     if (board) board.remove();
     if (runway) runway.remove();
-    soul = hud = fx = ctx = runway = ready = muteBtn = board = null;
+    if (lead) lead.remove();
+    soul = hud = fx = ctx = runway = lead = ready = muteBtn = board = null;
     restoreLists();
     bindScrollLock(false);
     document.documentElement.classList.remove("game");
@@ -668,5 +752,5 @@
     applyCam();
   });
 
-  window.EggGame = { start, stop, finish: finishRun };
+  window.EggGame = { start, stop, finish: () => finishRun(true) };
 })();

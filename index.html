@@ -106,7 +106,7 @@ html.game nav,html.game .more,html.game .tools{pointer-events:none}
 html.game .gw{border-radius:.12em}
 html.game .gw.hit{opacity:0}
 html.game canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
-#egg-runway{height:100vh}
+#egg-lead,#egg-runway{height:100vh}
 html.game .soul{position:fixed;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--accent);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
 html.game .hud{position:fixed;z-index:9;left:50%;bottom:1rem;transform:translateX(-50%);padding:.4rem .7rem;background:var(--nav);border:1px solid var(--line);color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
 html.game .ready{position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;color:var(--accent);font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.22em;text-transform:uppercase}
@@ -139,18 +139,27 @@ html.game .mute .mute-off{display:none}
 html.game .mute.is-muted .mute-on{display:none}
 html.game .mute.is-muted .mute-off{display:block}
 html.game .board{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:1.2rem;background:rgb(16 19 26 / .42);cursor:auto}
-html.game .board-card{width:min(26rem,100%);padding:1.3rem 1.35rem 1.15rem;background:var(--nav);border:1px solid var(--line);color:var(--text)}
-html.game .board-kicker{margin:0;color:var(--muted);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
-html.game .board-score{margin:.35rem 0 1rem;font-size:clamp(2rem,5vw,2.8rem);letter-spacing:-.03em}
-html.game .board form{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin:0 0 1rem}
+html.game .board-card{width:min(26rem,100%);padding:1.35rem 1.4rem 1.2rem;background:var(--nav);border:1px solid var(--line);box-shadow:inset 0 3px 0 var(--accent);color:var(--text);animation:board-in .28s ease both}
+html.game .board-kicker{display:flex;align-items:center;gap:.7rem;margin:0;color:var(--accent);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase}
+html.game .board-kicker::before{content:"";width:1.7rem;height:2px;background:var(--accent)}
+html.game .board-score{margin:.4rem 0 1rem;font-size:clamp(2rem,5vw,2.8rem);letter-spacing:-.03em}
+html.game .board form{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin:0 0 1.05rem}
 html.game .board label{grid-column:1/-1;color:var(--muted);font-size:.78rem}
 html.game .board input{font:inherit;padding:.5rem .6rem;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 html.game .board button{font:inherit;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:inherit;border:1px solid var(--line);padding:.5rem .7rem;cursor:pointer}
 html.game .board input:focus-visible,html.game .board button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+html.game .board-rank-label{margin:0 0 .35rem;color:var(--muted);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase}
 html.game .board-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
-html.game .board-list li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+html.game .board-list li{display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:.48rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+html.game .board-rank{width:1.55rem;height:1.55rem;display:grid;place-items:center;background:var(--chip);color:var(--accent);font-size:.72rem;letter-spacing:.02em}
+html.game .board-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.game .board-pts{font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--text)}
+html.game .board-list li.is-first .board-rank{background:var(--accent);color:var(--bg)}
+html.game .board-list li.is-first .board-name,html.game .board-list li.is-first .board-pts{color:var(--accent)}
 html.game .board-note{margin:.7rem 0 0;color:var(--muted);font-size:.78rem}
 html.game .board-close{margin-top:.9rem}
+@keyframes board-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html.game .board-card{animation:none}}
 html.game .soul[hidden],html.game .hud[hidden]{display:none}
 
 </style>
@@ -331,7 +340,7 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
 <footer>
   <span>Universidad Andrés Bello · Santiago</span>
   <a href="mailto:sebastian.reyes@unab.cl">sebastian.reyes@unab.cl</a>
-  <span class="ver"><span data-i18n="version">versión</span> 1.2.4</span>
+  <span class="ver"><span data-i18n="version">versión</span> 1.2.7</span>
   <button type="button" class="egg" id="egg" aria-label=" "></button>
 </footer>
 </div>
@@ -583,7 +592,7 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
   function loadGame() {
     if (window.EggGame) return Promise.resolve();
     if (pending) return pending;
-    pending = loadScript("firebase-config.js?v=1.2.4").catch(() => {}).then(() => loadScript("juego.js?v=1.2.4")).catch(() => {
+    pending = loadScript("firebase-config.js?v=1.2.7").catch(() => {}).then(() => loadScript("juego.js?v=1.2.7")).catch(() => {
       pending = null;
       return Promise.reject();
     });

@@ -61,6 +61,7 @@ footer{padding:1.2rem 0 2rem;border-top:1px solid var(--line);color:var(--muted)
 .more{margin-top:1rem;font:inherit;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--line);padding:.55rem .85rem;cursor:pointer}
 .more:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 footer a{color:inherit}
+footer .ver{font-variant-numeric:tabular-nums;letter-spacing:.04em}
 [data-in]{opacity:0;transform:translateY(.7rem)}
 [data-in].in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease;transition-delay:calc(var(--i,0)*40ms)}
 @media(min-width:1100px){
@@ -97,7 +98,9 @@ html:not([data-theme="dark"]) :is(h1,.eyebrow,.role,.lede,.contact div,h2,.note,
 .egg:hover,.egg:focus-visible{opacity:.7}
 .egg:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 @media (max-width:899px),(pointer:coarse){.egg{display:none}}
-html.game{cursor:none;scroll-behavior:auto}
+html.game{cursor:none;scroll-behavior:auto;overscroll-behavior:none;scrollbar-width:none}
+html.game::-webkit-scrollbar{display:none}
+html.game body{overscroll-behavior:none}
 html.game canvas.bg{opacity:.28}
 html.game nav,html.game .more,html.game .tools{pointer-events:none}
 html.game .gw{border-radius:.12em}
@@ -308,6 +311,7 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
 <footer>
   <span>Universidad Andrés Bello · Santiago</span>
   <a href="mailto:sebastian.reyes@unab.cl">sebastian.reyes@unab.cl</a>
+  <span class="ver"><span data-i18n="version">versión</span> 1.0.0</span>
   <button type="button" class="egg" id="egg" aria-label=" "></button>
 </footer>
 </div>
@@ -332,7 +336,8 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
       "role-sponsor": "Investigador patrocinante",
       "news": "Por definir.",
       "fold-more": "Ver el resto", "fold-less": "Ver menos",
-      "theme-to-dark": "Oscuro", "theme-to-light": "Claro"
+      "theme-to-dark": "Oscuro", "theme-to-light": "Claro",
+      "version": "versión"
     },
     en: {
       "nav-contact": "Contact", "nav-people": "People", "nav-pubs": "Publications",
@@ -350,7 +355,8 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
       "role-sponsor": "Sponsor investigator",
       "news": "To be defined.",
       "fold-more": "Show the rest", "fold-less": "Show less",
-      "theme-to-dark": "Dark", "theme-to-light": "Light"
+      "theme-to-dark": "Dark", "theme-to-light": "Light",
+      "version": "version"
     }
   };
   const root = document.documentElement;

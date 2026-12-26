@@ -11,7 +11,7 @@
   let active = false, playing = false;
   let soul, hud, fx, ctx, ready, words = [], bits = [], runway = null, folded = [];
   let x = 0, y = 0, last = 0, raf = 0, score = 0, best = 0, phase = "hold";
-  let dropFrom = 0, dropTo = 0, dropT = 0, cueTimer = 0;
+  let dropFrom = 0, dropTo = 0, dropT = 0, cueTimer = 0, cam = 0;
   let primed = false, bank = [], music = null, lastPop = 0, steal = 0;
   const speed = 640;
   const drift = 74;
@@ -138,12 +138,54 @@
     setHud();
   }
 
+  function pageY() {
+    return window.scrollY ?? document.documentElement.scrollTop ?? 0;
+  }
+
   function maxScroll() {
-    return Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    return Math.max(0, h - innerHeight);
+  }
+
+  let pinning = false;
+
+  function applyCam() {
+    cam = Math.max(0, Math.min(maxScroll(), cam));
+    if (Math.abs(pageY() - cam) < 1) return;
+    pinning = true;
+    document.documentElement.scrollTop = cam;
+    document.body.scrollTop = cam;
+    pinning = false;
+  }
+
+  function setCam(y) {
+    cam = y;
+    applyCam();
   }
 
   function stayBlank() {
-    scrollTo(0, maxScroll());
+    setCam(maxScroll());
+  }
+
+  function blockScroll(e) {
+    if (active) e.preventDefault();
+  }
+
+  function holdCam() {
+    if (active && !pinning) applyCam();
+  }
+
+  function bindScrollLock(on) {
+    const opt = { passive: false };
+    if (on) {
+      addEventListener("wheel", blockScroll, opt);
+      addEventListener("touchmove", blockScroll, opt);
+      addEventListener("scroll", holdCam, { passive: true });
+    } else {
+      removeEventListener("wheel", blockScroll, opt);
+      removeEventListener("touchmove", blockScroll, opt);
+      removeEventListener("scroll", holdCam);
+    }
   }
 
   function prepareField() {
@@ -169,7 +211,7 @@
     hud.hidden = false;
     setHud();
     startMusic();
-    phase = reduce() ? "hold" : "up";
+    phase = "up";
   }
 
   function startCue() {
@@ -191,7 +233,7 @@
       dropTo = maxScroll();
       const t = Math.min(1, dropT / dropDur);
       const e = 1 - (1 - t) * (1 - t);
-      scrollTo(0, dropFrom + (dropTo - dropFrom) * e);
+      setCam(dropFrom + (dropTo - dropFrom) * e);
       if (t >= 1) startCue();
       return;
     }
@@ -199,10 +241,12 @@
       stayBlank();
       return;
     }
-    if (phase !== "up") return;
-    const next = Math.max(0, scrollY - drift * dt);
-    scrollTo(0, next);
-    if (next <= 0) phase = "hold";
+    if (phase !== "up") {
+      applyCam();
+      return;
+    }
+    setCam(cam - drift * dt);
+    if (cam <= 0) phase = "hold";
   }
 
   function primeSounds() {
@@ -284,7 +328,7 @@
 
   function onKey(e, down) {
     if (!active) return;
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "A", "d", "D", "w", "W", "s", "S"].includes(e.key)) {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "A", "d", "D", "w", "W", "s", "S", "PageUp", "PageDown", "Home", "End"].includes(e.key)) {
       e.preventDefault();
     }
     if (e.key === "Escape" && down) {
@@ -300,6 +344,8 @@
     active = true;
     playing = false;
     document.documentElement.classList.add("game");
+    cam = pageY();
+    bindScrollLock(true);
     score = 0;
     best = Number(localStorage.getItem("egg-best") || 0);
     bits = [];
@@ -308,7 +354,7 @@
     runway.id = "egg-runway";
     runway.setAttribute("aria-hidden", "true");
     document.body.append(runway);
-    dropFrom = scrollY;
+    dropFrom = cam;
     dropTo = maxScroll();
     dropT = 0;
     primeSounds();
@@ -360,6 +406,7 @@
     if (runway) runway.remove();
     soul = hud = fx = ctx = runway = ready = null;
     restoreLists();
+    bindScrollLock(false);
     document.documentElement.classList.remove("game");
     document.querySelector("footer").scrollIntoView({ block: "end" });
     egg.focus();
@@ -368,7 +415,11 @@
   addEventListener("keydown", (e) => onKey(e, true));
   addEventListener("keyup", (e) => onKey(e, false));
   addEventListener("blur", () => keys.clear());
-  addEventListener("resize", () => { if (active) sizeFx(); });
+  addEventListener("resize", () => {
+    if (!active) return;
+    sizeFx();
+    applyCam();
+  });
 
   window.EggGame = { start, stop };
 })();

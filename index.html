@@ -131,6 +131,26 @@ html.game .ready.is-go span{animation:go-burst .56s ease-out both}
 @media(prefers-reduced-motion:reduce){
   html.game .ready.is-ready span,html.game .ready.is-go span{animation:none;opacity:1;transform:none}
 }
+html.game .mute{position:fixed;z-index:11;left:1rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;margin:0;padding:.45rem .35rem;border:0;background:transparent;color:var(--muted);opacity:.38;cursor:pointer;font:inherit;font-size:.68rem;letter-spacing:.06em}
+html.game .mute:hover,html.game .mute:focus-visible{opacity:.78}
+html.game .mute:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+html.game .mute svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.game .mute .mute-off{display:none}
+html.game .mute.is-muted .mute-on{display:none}
+html.game .mute.is-muted .mute-off{display:block}
+html.game .board{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:1.2rem;background:rgb(16 19 26 / .42);cursor:auto}
+html.game .board-card{width:min(26rem,100%);padding:1.3rem 1.35rem 1.15rem;background:var(--nav);border:1px solid var(--line);color:var(--text)}
+html.game .board-kicker{margin:0;color:var(--muted);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+html.game .board-score{margin:.35rem 0 1rem;font-size:clamp(2rem,5vw,2.8rem);letter-spacing:-.03em}
+html.game .board form{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin:0 0 1rem}
+html.game .board label{grid-column:1/-1;color:var(--muted);font-size:.78rem}
+html.game .board input{font:inherit;padding:.5rem .6rem;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+html.game .board button{font:inherit;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:inherit;border:1px solid var(--line);padding:.5rem .7rem;cursor:pointer}
+html.game .board input:focus-visible,html.game .board button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+html.game .board-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+html.game .board-list li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+html.game .board-note{margin:.7rem 0 0;color:var(--muted);font-size:.78rem}
+html.game .board-close{margin-top:.9rem}
 html.game .soul[hidden],html.game .hud[hidden]{display:none}
 
 </style>
@@ -311,7 +331,7 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
 <footer>
   <span>Universidad Andrés Bello · Santiago</span>
   <a href="mailto:sebastian.reyes@unab.cl">sebastian.reyes@unab.cl</a>
-  <span class="ver"><span data-i18n="version">versión</span> 1.0.0</span>
+  <span class="ver"><span data-i18n="version">versión</span> 1.2.4</span>
   <button type="button" class="egg" id="egg" aria-label=" "></button>
 </footer>
 </div>
@@ -549,16 +569,23 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
   const pc = () => matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)").matches;
   let pending = null;
 
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject();
+      document.body.appendChild(s);
+    });
+  }
+
   function loadGame() {
     if (window.EggGame) return Promise.resolve();
     if (pending) return pending;
-    pending = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "juego.js";
-      s.async = true;
-      s.onload = () => resolve();
-      s.onerror = () => { pending = null; reject(); };
-      document.body.appendChild(s);
+    pending = loadScript("firebase-config.js?v=1.2.4").catch(() => {}).then(() => loadScript("juego.js?v=1.2.4")).catch(() => {
+      pending = null;
+      return Promise.reject();
     });
     return pending;
   }

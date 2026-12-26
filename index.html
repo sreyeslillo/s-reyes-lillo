@@ -107,7 +107,11 @@ html.game .gw{border-radius:.12em}
 html.game .gw.hit{opacity:0}
 html.game canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 #egg-lead,#egg-runway{height:100vh}
-html.game .soul{position:fixed;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--accent);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
+html.game .soul{position:fixed;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;background:#6b7785;border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px var(--bg);transition:background-color .12s ease}
+html.game .soul.is-ready{background:#d7b24a}
+html.game .soul.is-cool{background:#6b7785}
+html.game .soul.is-frozen{animation:soul-freeze .16s steps(2) infinite}
+@keyframes soul-freeze{50%{opacity:.28}}
 html.game .hud{position:fixed;z-index:9;left:50%;bottom:1rem;transform:translateX(-50%);padding:.4rem .7rem;background:var(--nav);border:1px solid var(--line);color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
 html.game .ready{position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;color:var(--accent);font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.22em;text-transform:uppercase}
 html.game .ready span{display:inline-block}
@@ -130,6 +134,8 @@ html.game .ready.is-go span{animation:go-burst .56s ease-out both}
 }
 @media(prefers-reduced-motion:reduce){
   html.game .ready.is-ready span,html.game .ready.is-go span{animation:none;opacity:1;transform:none}
+  html.game .soul{transition:none}
+  html.game .soul.is-frozen{animation:none;opacity:.45}
 }
 html.game .mute{position:fixed;z-index:11;left:1rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;margin:0;padding:.45rem .35rem;border:0;background:transparent;color:var(--muted);opacity:.38;cursor:pointer;font:inherit;font-size:.68rem;letter-spacing:.06em}
 html.game .mute:hover,html.game .mute:focus-visible{opacity:.78}
@@ -592,7 +598,7 @@ html.game .soul[hidden],html.game .hud[hidden]{display:none}
   function loadGame() {
     if (window.EggGame) return Promise.resolve();
     if (pending) return pending;
-    pending = loadScript("firebase-config.js?v=1.2.7").catch(() => {}).then(() => loadScript("juego.js?v=1.2.7")).catch(() => {
+    pending = loadScript("firebase-config.js?v=1.2.7").catch(() => {}).then(() => loadScript("juego.js?v=1.2.23")).catch(() => {
       pending = null;
       return Promise.reject();
     });

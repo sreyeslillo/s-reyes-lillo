@@ -13,12 +13,21 @@
   let x = 0, y = 0, last = 0, raf = 0, score = 0, best = 0, phase = "hold";
   let dropFrom = 0, dropTo = 0, dropT = 0, cueTimer = 0, cam = 0;
   let primed = false, bank = [], music = null, lastPop = 0, steal = 0;
+  let audioCtx = null, master = null, noiseBuf = null, lastShotSfx = 0, lastRedSfx = 0;
   let muteBtn = null, muted = localStorage.getItem("egg-mute") === "1";
   let board = null, finishTimer = 0, saving = false, fadeRaf = 0, lead = null;
   let playFrom = 0, playStarted = 0, playDur = 115.862;
-  const speed = 640;
+  let foes = [], shots = [], pulses = [];
+  let spawnWait = 1.7, spaceHeld = false;
+  let dashCool = 0, dashLeft = 0, dashX = 0, dashY = -1, dashing = false;
+  let faceX = 0, faceY = -1, freezeLeft = 0, graceLeft = 0;
+  const speed = 380;
   const dropDur = 0.9;
   const musicVol = 0.42;
+  const dashCoolMax = 3;
+  const dashDur = 0.13;
+  const dashSpeed = 1480;
+  const foeColors = { red: "#d4534a", blue: "#3b8fd4", green: "#3ea35c" };
 
   function skip(node) {
     const el = node.parentElement;
@@ -59,6 +68,12 @@
     return r.width > 0 && r.height > 0;
   }
 
+  function wordValue(el) {
+    const text = el.textContent || "";
+    const letters = text.match(/\p{L}/gu);
+    return letters ? letters.length : text.length;
+  }
+
   function expandLists() {
     folded = [];
     document.querySelectorAll(".more").forEach((btn) => {
@@ -77,7 +92,408 @@
   }
 
   function setHud() {
-    hud.textContent = score + " · récord " + best + " · flechas o WASD · Esc para salir";
+    hud.textContent = score + " · récord " + best + " · flechas o WASD · espacio dash · Esc para salir";
+  }
+
+  function syncSoul() {
+    if (!soul) return;
+    const readyDash = dashCool <= 0 && dashLeft <= 0;
+    soul.classList.toggle("is-ready", readyDash);
+    soul.classList.toggle("is-cool", !readyDash);
+    soul.classList.toggle("is-frozen", freezeLeft > 0);
+  }
+
+  function addScore(gained) {
+    if (!gained) return;
+    score += gained;
+    if (words.length && words.every((word) => word.hit)) finishRun(true);
+    if (score > best) {
+      best = score;
+      localStorage.setItem("egg-best", String(best));
+    }
+    pop();
+    setHud();
+  }
+
+  function hitWord(word) {
+    if (word.hit) return 0;
+    word.hit = true;
+    burst(word.el);
+    word.el.classList.add("hit");
+    return word.value;
+  }
+
+  function levelT() {
+    return playProgress();
+  }
+
+  function foeCap() {
+    const t = levelT();
+    if (t < 0.28) return 7;
+    if (t < 0.55) return 11;
+    if (t < 0.8) return 16;
+    return 22;
+  }
+
+  function spawnGap() {
+    return Math.max(0.42, 2.55 - levelT() * 2.05);
+  }
+
+  function sideSpawn(side) {
+    const y = 70 + Math.random() * Math.max(40, innerHeight - 140);
+    if (side === "left") return { x: -24, y, side };
+    return { x: innerWidth + 24, y, side };
+  }
+
+  function makeFoe(kind, x, y, extra) {
+    return Object.assign({
+      kind,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      phase: "enter",
+      t: 0,
+      wait: 0,
+      shot: 0.4,
+      life: 8,
+      tx: x,
+      ty: y,
+      armLen: 0,
+      armMax: 150,
+      arms: 3,
+      armAlive: [true, true, true],
+      spin: 0,
+      spinSpeed: 0.62,
+      scrollVy: 74
+    }, extra || {});
+  }
+
+  function greenNeed(a, b) {
+    return a + b + 36;
+  }
+
+  function greenClear(tx, ty, armMax) {
+    return foes.every((foe) => {
+      if (foe.kind !== "green") return true;
+      const need = greenNeed(armMax, foe.armMax);
+      return Math.hypot(tx - foe.x, ty - foe.y) >= need && Math.hypot(tx - foe.tx, ty - foe.ty) >= need;
+    });
+  }
+
+  function pickGreenSpot(armMax) {
+    for (let i = 0; i < 28; i++) {
+      const tx = innerWidth * (0.16 + Math.random() * 0.68);
+      const ty = 88 + Math.random() * Math.max(80, innerHeight * 0.5);
+      if (greenClear(tx, ty, armMax)) return { tx, ty };
+    }
+    return null;
+  }
+
+  function separateGreens() {
+    const greens = foes.filter((foe) => foe.kind === "green");
+    for (let n = 0; n < 3; n++) {
+      for (let i = 0; i < greens.length; i++) {
+        for (let j = i + 1; j < greens.length; j++) {
+          const a = greens[i], b = greens[j];
+          const need = greenNeed(a.armMax, b.armMax);
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let dist = Math.hypot(dx, dy);
+          if (dist >= need) continue;
+          if (dist < 0.001) {
+            dx = 1;
+            dy = 0;
+            dist = 1;
+          }
+          const push = (need - dist) / 2;
+          const nx = dx / dist, ny = dy / dist;
+          a.x -= nx * push;
+          a.y -= ny * push;
+          b.x += nx * push;
+          b.y += ny * push;
+          a.tx = a.x;
+          a.ty = a.y;
+          b.tx = b.x;
+          b.ty = b.y;
+          if (a.phase !== "enter") a.x = Math.min(innerWidth - 36, Math.max(36, a.x));
+          if (b.phase !== "enter") b.x = Math.min(innerWidth - 36, Math.max(36, b.x));
+        }
+      }
+    }
+  }
+
+  function spawnOne() {
+    const roll = Math.random();
+    if (roll < 0.38) {
+      const armMax = 142 + Math.random() * 36;
+      const spot = pickGreenSpot(armMax);
+      if (spot) {
+        const fromLeft = Math.random() < 0.5;
+        foes.push(makeFoe("green", fromLeft ? -30 : innerWidth + 30, 48 + Math.random() * 90, {
+          tx: spot.tx,
+          ty: spot.ty,
+          armMax,
+          arms: 3,
+          spin: Math.random() * Math.PI * 2,
+          spinSpeed: 0.52 + Math.random() * 0.22,
+          scrollVy: 70 + levelT() * 26
+        }));
+        return;
+      }
+    }
+    if (roll < 0.74) {
+      const spot = sideSpawn(Math.random() < 0.5 ? "left" : "right");
+      foes.push(makeFoe("red", spot.x, spot.y, { side: spot.side }));
+      return;
+    }
+    const spot = sideSpawn(Math.random() < 0.5 ? "left" : "right");
+    foes.push(makeFoe("blue", spot.x, spot.y, { side: spot.side, life: 5.2 + Math.random() }));
+  }
+
+  function spawnWave() {
+    if (foes.length >= foeCap()) return;
+    spawnOne();
+    if (foes.length < foeCap() && (levelT() > 0.18 || Math.random() < 0.55)) spawnOne();
+    if (levelT() > 0.5 && foes.length < foeCap() && Math.random() < 0.7) spawnOne();
+    if (levelT() > 0.78 && foes.length < foeCap() && Math.random() < 0.55) spawnOne();
+  }
+
+  function aimAt(foe, tx, ty, pace) {
+    const dx = tx - foe.x, dy = ty - foe.y;
+    const n = Math.hypot(dx, dy) || 1;
+    foe.vx = (dx / n) * pace;
+    foe.vy = (dy / n) * pace;
+    foe.angle = Math.atan2(foe.vy, foe.vx);
+  }
+
+  function steer(foe, dvx, dvy, dt) {
+    const damp = 3.2;
+    foe.vx += (dvx - foe.vx) * Math.min(1, dt * damp);
+    foe.vy += (dvy - foe.vy) * Math.min(1, dt * damp);
+  }
+
+  function fireShot(foe) {
+    const dx = x - foe.x, dy = y - foe.y;
+    const n = Math.hypot(dx, dy) || 1;
+    shots.push({
+      x: foe.x,
+      y: foe.y,
+      vx: (dx / n) * 370,
+      vy: (dy / n) * 370
+    });
+    playBlueShot();
+  }
+
+  function offscreen(px, py, pad) {
+    return px < -pad || px > innerWidth + pad || py < -pad || py > innerHeight + pad;
+  }
+
+  function hitPlayer(px, py, radius) {
+    return Math.hypot(px - x, py - y) < radius + 8;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len)) : 0;
+    return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+  }
+
+  function armAlive(foe, i) {
+    return !foe.armAlive || foe.armAlive[i] !== false;
+  }
+
+  function greenArmEnd(foe, i) {
+    const a = foe.spin + (i * Math.PI * 2) / foe.arms;
+    return {
+      x: foe.x + Math.cos(a) * foe.armLen,
+      y: foe.y + Math.sin(a) * foe.armLen
+    };
+  }
+
+  function hitGreenArm(foe, i) {
+    if (foe.armLen < 10 || !armAlive(foe, i)) return false;
+    const end = greenArmEnd(foe, i);
+    return distToSegment(x, y, foe.x, foe.y, end.x, end.y) < 15;
+  }
+
+  function hitGreenArms(foe) {
+    if (foe.armLen < 10) return false;
+    for (let i = 0; i < foe.arms; i++) {
+      if (hitGreenArm(foe, i)) return true;
+    }
+    return false;
+  }
+
+  function burstArm(foe, i) {
+    if (reduce() || !ctx) return;
+    const end = greenArmEnd(foe, i);
+    const n = 7 + Math.floor(Math.random() * 4);
+    for (let k = 0; k < n; k++) {
+      const t = Math.random();
+      const a = Math.random() * Math.PI * 2;
+      const s = 60 + Math.random() * 140;
+      bits.push({
+        x: foe.x + (end.x - foe.x) * t,
+        y: foe.y + (end.y - foe.y) * t,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 20,
+        life: 1,
+        color: foeColors.green,
+        size: 1.6 + Math.random() * 2.2
+      });
+    }
+  }
+
+  function cutGreenArms(foe) {
+    if (foe.armLen < 10) return;
+    if (!foe.armAlive) foe.armAlive = Array.from({ length: foe.arms }, () => true);
+    for (let i = 0; i < foe.arms; i++) {
+      if (!hitGreenArm(foe, i)) continue;
+      foe.armAlive[i] = false;
+      burstArm(foe, i);
+    }
+  }
+
+  function freeze(seconds) {
+    if (graceLeft > 0 || freezeLeft > 0) return;
+    freezeLeft = seconds;
+    dashLeft = 0;
+    syncSoul();
+  }
+
+  function tryDash() {
+    if (!playing || freezeLeft > 0 || dashCool > 0 || dashLeft > 0) return;
+    const n = Math.hypot(faceX, faceY) || 1;
+    dashX = faceX / n;
+    dashY = faceY / n;
+    dashLeft = dashDur;
+    dashCool = dashCoolMax;
+    pulses = [];
+    playWhoosh();
+    syncSoul();
+  }
+
+  function updateFoes(dt) {
+    if (!playing) return;
+    spawnWait -= dt;
+    if (spawnWait <= 0) {
+      spawnWave();
+      spawnWait = spawnGap() + Math.random() * 0.8;
+    }
+    foes = foes.filter((foe) => {
+      if (foe.wait > 0) {
+        foe.wait -= dt;
+        return true;
+      }
+      foe.t += dt;
+      if (foe.kind === "red") {
+        if (foe.phase === "enter") {
+          aimAt(foe, x, y, 255);
+          if (foe.t > 0.7) {
+            foe.phase = "hold";
+            foe.t = 0;
+            foe.vx = 0;
+            foe.vy = 0;
+          }
+        } else if (foe.phase === "hold") {
+          foe.vx = 0;
+          foe.vy = 0;
+          foe.angle = Math.atan2(y - foe.y, x - foe.x);
+          if (foe.t > 0.5) {
+            foe.phase = "dash";
+            foe.t = 0;
+            aimAt(foe, x, y, 1120);
+            playRedLaunch();
+          }
+        } else {
+          foe.x += foe.vx * dt;
+          foe.y += foe.vy * dt;
+          return !offscreen(foe.x, foe.y, 40);
+        }
+        foe.x += foe.vx * dt;
+        foe.y += foe.vy * dt;
+        return true;
+      }
+      if (foe.kind === "blue") {
+        foe.life -= dt;
+        if (foe.phase !== "leave" && foe.life <= 0) foe.phase = "leave";
+        if (foe.phase === "leave") {
+          const edge = foe.x < innerWidth / 2 ? -40 : innerWidth + 40;
+          const ldx = edge - foe.x, ldy = 0;
+          const ln = Math.hypot(ldx, ldy) || 1;
+          steer(foe, (ldx / ln) * 240, (ldy / ln) * 240, dt);
+          foe.angle = Math.atan2(foe.vy, foe.vx);
+          foe.x += foe.vx * dt;
+          foe.y += foe.vy * dt;
+          return !offscreen(foe.x, foe.y, 50);
+        }
+        const dx = x - foe.x, dy = y - foe.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const want = 340;
+        let dvx = 0, dvy = 0;
+        if (foe.phase === "enter" || dist > want + 28) {
+          dvx = (dx / dist) * 165;
+          dvy = (dy / dist) * 165;
+        } else if (dist < want - 28) {
+          dvx = (-dx / dist) * 155;
+          dvy = (-dy / dist) * 155;
+        } else {
+          dvx = (-dy / dist) * 78;
+          dvy = (dx / dist) * 78;
+        }
+        steer(foe, dvx, dvy, dt);
+        foe.angle = Math.atan2(dy, dx);
+        if (foe.phase === "enter" && dist < want + 36) foe.phase = "hold";
+        foe.x += foe.vx * dt;
+        foe.y += foe.vy * dt;
+        foe.shot -= dt;
+        if (foe.phase === "hold" && foe.shot <= 0) {
+          fireShot(foe);
+          foe.shot = Math.max(0.42, 0.78 - levelT() * 0.22);
+        }
+        return true;
+      }
+      foe.spin += foe.spinSpeed * dt;
+      if (foe.phase === "enter") {
+        aimAt(foe, foe.tx, foe.ty, 168);
+        foe.x += foe.vx * dt;
+        foe.y += foe.vy * dt;
+        if (Math.hypot(foe.tx - foe.x, foe.ty - foe.y) < 16) {
+          foe.phase = "hold";
+          foe.vx = 0;
+          foe.vy = foe.scrollVy;
+        }
+        return true;
+      }
+      foe.armLen = Math.min(foe.armMax, foe.armLen + dt * 190);
+      foe.y += foe.scrollVy * dt;
+      foe.angle = foe.spin;
+      return foe.y < innerHeight + foe.armMax + 24;
+    });
+    separateGreens();
+    shots = shots.filter((shot) => {
+      shot.x += shot.vx * dt;
+      shot.y += shot.vy * dt;
+      if (offscreen(shot.x, shot.y, 20)) return false;
+      if (hitPlayer(shot.x, shot.y, 5)) {
+        freeze(0.5);
+        return false;
+      }
+      return true;
+    });
+    for (const foe of foes) {
+      if (foe.kind === "green") {
+        if (dashing) {
+          cutGreenArms(foe);
+          continue;
+        }
+        if (hitPlayer(foe.x, foe.y, 13) || hitGreenArms(foe)) freeze(2);
+        continue;
+      }
+      if (hitPlayer(foe.x, foe.y, 13)) freeze(2);
+    }
   }
 
   function burst(el) {
@@ -100,6 +516,60 @@
     }
   }
 
+  function shipPath() {
+    ctx.beginPath();
+    ctx.moveTo(13, 0);
+    ctx.lineTo(-9, 8);
+    ctx.lineTo(-4.5, 0);
+    ctx.lineTo(-9, -8);
+    ctx.closePath();
+  }
+
+  function strokeRim(color, width) {
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(8, 10, 14, 0.88)";
+    ctx.lineWidth = width + 2.2;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(244, 240, 232, 0.95)";
+    ctx.lineWidth = width + 1.1;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  function drawShip(px, py, angle, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.translate(px, py);
+    ctx.rotate(angle);
+    shipPath();
+    strokeRim(color, 1.7);
+    ctx.restore();
+  }
+
+  function drawGreenArms(foe, alpha) {
+    if (foe.armLen < 2) return;
+    ctx.save();
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    for (let i = 0; i < foe.arms; i++) {
+      if (!armAlive(foe, i)) continue;
+      const end = greenArmEnd(foe, i);
+      ctx.beginPath();
+      ctx.moveTo(foe.x, foe.y);
+      ctx.lineTo(end.x, end.y);
+      strokeRim(foeColors.green, 2);
+    }
+    ctx.restore();
+  }
+
+  function redHoldAlpha(foe) {
+    if (foe.kind !== "red" || foe.phase !== "hold" || reduce()) return 1;
+    const slice = Math.min(5, Math.floor(foe.t / (0.5 / 6)));
+    return slice % 2 === 0 ? 1 : 0.16;
+  }
+
   function drawBits(dt) {
     if (!ctx) return;
     ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
@@ -114,11 +584,39 @@
       ctx.fillStyle = p.color;
       ctx.fillRect(p.x, p.y, p.size, p.size);
     }
+    for (const foe of foes) {
+      const alpha = redHoldAlpha(foe);
+      if (foe.kind === "green") drawGreenArms(foe, alpha);
+      drawShip(foe.x, foe.y, foe.angle, foeColors[foe.kind], alpha);
+      if (foe.kind === "red" && foe.phase === "hold" && reduce()) {
+        ctx.beginPath();
+        ctx.arc(foe.x, foe.y, 16, 0, Math.PI * 2);
+        strokeRim(foeColors.red, 1.6);
+      }
+    }
+    for (const shot of shots) {
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = "#9fd0f0";
+      ctx.fill();
+      strokeRim("#9fd0f0", 1.2);
+    }
+    pulses = pulses.filter((pulse) => pulse.life > 0);
+    for (const pulse of pulses) {
+      pulse.r += dt * 46;
+      pulse.life -= dt * 3.2;
+      ctx.globalAlpha = Math.max(0, pulse.life);
+      ctx.strokeStyle = "#d7b24a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, pulse.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }
 
   function collect() {
-    if (!playing) return;
+    if (!playing || freezeLeft > 0) return;
     const box = { l: x - 8, r: x + 8, t: y - 8, b: y + 8 };
     let gained = 0;
     for (const word of words) {
@@ -126,20 +624,9 @@
       const r = word.el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) continue;
       if (r.right < box.l || r.left > box.r || r.bottom < box.t || r.top > box.b) continue;
-      word.hit = true;
-      burst(word.el);
-      word.el.classList.add("hit");
-      gained += 1;
+      gained += hitWord(word);
     }
-    if (!gained) return;
-    score += gained;
-    if (words.length && words.every((word) => word.hit)) finishRun(true);
-    if (score > best) {
-      best = score;
-      localStorage.setItem("egg-best", String(best));
-    }
-    pop();
-    setHud();
+    addScore(gained);
   }
 
   function pageY() {
@@ -196,7 +683,11 @@
     expandLists();
     document.querySelectorAll("[data-in]").forEach((n) => n.classList.add("in"));
     wrapWords(shell);
-    words = [...shell.querySelectorAll(".gw")].filter(visible).map((el) => ({ el, hit: false }));
+    words = [...shell.querySelectorAll(".gw")].filter(visible).map((el) => ({
+      el,
+      hit: false,
+      value: wordValue(el)
+    }));
     stayBlank();
   }
 
@@ -217,6 +708,7 @@
       ready = null;
       soul.hidden = false;
       hud.hidden = false;
+      syncSoul();
       setHud();
       startMusic();
       playFrom = cam;
@@ -307,17 +799,23 @@
     return scoresRoot() + "/leaderboard/top?key=" + encodeURIComponent(cfg.apiKey);
   }
 
+  function readScoreFields(fields) {
+    const data = fields || {};
+    return {
+      name: data.name && data.name.stringValue ? data.name.stringValue : "",
+      score: Number(data.score && data.score.integerValue)
+    };
+  }
+
   function readEntries(doc) {
     const values = doc && doc.fields && doc.fields.entries && doc.fields.entries.arrayValue
       ? doc.fields.entries.arrayValue.values || []
       : [];
-    return values.map((item) => {
-      const fields = item.mapValue && item.mapValue.fields ? item.mapValue.fields : {};
-      return {
-        name: fields.name && fields.name.stringValue ? fields.name.stringValue : "",
-        score: Number(fields.score && fields.score.integerValue)
-      };
-    }).filter((row) => row.name);
+    return values.map((item) => readScoreFields(item.mapValue && item.mapValue.fields)).filter((row) => row.name);
+  }
+
+  function readScoreDoc(doc) {
+    return readScoreFields(doc && doc.fields);
   }
 
   function entriesField(rows) {
@@ -357,9 +855,26 @@
 
   async function loadScores() {
     if (!firebaseReady()) return [];
-    const res = await firestoreFetch(boardUrl());
-    if (res.status === 404) return [];
-    return rankScores(readEntries(await res.json()));
+    const cfg = window.EggFirebase;
+    const rows = [];
+    let token = "";
+    for (let page = 0; page < 8; page++) {
+      const url = scoresRoot() + "/scores?key=" + encodeURIComponent(cfg.apiKey)
+        + "&pageSize=100" + (token ? "&pageToken=" + encodeURIComponent(token) : "");
+      const res = await firestoreFetch(url);
+      if (res.status === 404) break;
+      const data = await res.json();
+      for (const doc of data.documents || []) {
+        const row = readScoreDoc(doc);
+        if (row.name && Number.isFinite(row.score)) rows.push(row);
+      }
+      token = data.nextPageToken || "";
+      if (!token) break;
+    }
+    if (rows.length) return rankScores(rows);
+    const board = await firestoreFetch(boardUrl());
+    if (board.status === 404) return [];
+    return rankScores(readEntries(await board.json()));
   }
 
   async function writeBoard(rows) {
@@ -400,8 +915,9 @@
       })
     });
     if (!res.ok) throw new Error("save");
-    const rows = rankScores((await loadScores()).concat([{ name, score: value }]));
-    await writeBoard(rows);
+    try {
+      await writeBoard(await loadScores());
+    } catch (err) {}
   }
 
   function renderScores(rows) {
@@ -452,6 +968,11 @@
     playing = false;
     phase = "hold";
     stopMusic(Boolean(fade));
+    foes = [];
+    shots = [];
+    pulses = [];
+    freezeLeft = 0;
+    dashLeft = 0;
     if (soul) soul.hidden = true;
     if (hud) hud.hidden = true;
     board = document.createElement("div");
@@ -497,6 +1018,7 @@
   function applyMute() {
     if (music) music.muted = muted;
     bank.forEach((pair) => pair.forEach((a) => { a.muted = muted; }));
+    if (master) master.gain.value = muted ? 0 : 1;
     if (!muteBtn) return;
     muteBtn.classList.toggle("is-muted", muted);
     muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
@@ -527,6 +1049,92 @@
     music.volume = musicVol;
     music.muted = muted;
     music.addEventListener("ended", onMusicEnded);
+    ensureAudio();
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      master = audioCtx.createGain();
+      master.gain.value = muted ? 0 : 1;
+      master.connect(audioCtx.destination);
+      const len = Math.floor(audioCtx.sampleRate * 0.35);
+      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (master) master.gain.value = muted ? 0 : 1;
+    return audioCtx;
+  }
+
+  function envGain(ac, peak, attack, dur) {
+    const g = ac.createGain();
+    const t = ac.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(master);
+    return g;
+  }
+
+  function playWhoosh() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const osc = ac.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(680, t);
+    osc.frequency.exponentialRampToValueAtTime(190, t + 0.14);
+    osc.connect(envGain(ac, 0.036, 0.004, 0.14));
+    osc.start(t);
+    osc.stop(t + 0.16);
+    if (!noiseBuf) return;
+    const src = ac.createBufferSource();
+    const filter = ac.createBiquadFilter();
+    src.buffer = noiseBuf;
+    filter.type = "bandpass";
+    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(1800, t);
+    filter.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+    src.connect(filter);
+    filter.connect(envGain(ac, 0.09, 0.006, 0.16));
+    src.start(t);
+    src.stop(t + 0.18);
+  }
+
+  function playBlueShot() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = performance.now();
+    if (now - lastShotSfx < 55) return;
+    lastShotSfx = now;
+    const t = ac.currentTime;
+    const osc = ac.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(920, t);
+    osc.frequency.exponentialRampToValueAtTime(180, t + 0.09);
+    osc.connect(envGain(ac, 0.038, 0.004, 0.09));
+    osc.start(t);
+    osc.stop(t + 0.1);
+  }
+
+  function playRedLaunch() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = performance.now();
+    if (now - lastRedSfx < 70) return;
+    lastRedSfx = now;
+    const t = ac.currentTime;
+    const osc = ac.createOscillator();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(280, t);
+    osc.frequency.exponentialRampToValueAtTime(860, t + 0.12);
+    osc.connect(envGain(ac, 0.042, 0.004, 0.14));
+    osc.start(t);
+    osc.stop(t + 0.16);
   }
 
   function onMusicEnded() {
@@ -606,21 +1214,54 @@
     const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
     last = now;
     if (playing) {
-      let dx = 0, dy = 0;
-      if (keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("a") || keys.has("A")) dx -= 1;
-      if (keys.has("ArrowRight") || keys.has("KeyD") || keys.has("d") || keys.has("D")) dx += 1;
-      if (keys.has("ArrowUp") || keys.has("KeyW") || keys.has("w") || keys.has("W")) dy -= 1;
-      if (keys.has("ArrowDown") || keys.has("KeyS") || keys.has("s") || keys.has("S")) dy += 1;
-      if (dx || dy) {
-        const n = Math.hypot(dx, dy);
-        x = Math.min(innerWidth - 10, Math.max(10, x + (dx / n) * speed * dt));
-        y = Math.min(innerHeight - 10, Math.max(10, y + (dy / n) * speed * dt));
+      if (freezeLeft <= 0 && graceLeft > 0) {
+        graceLeft = Math.max(0, graceLeft - dt);
+      }
+      if (dashCool > 0) {
+        const before = dashCool;
+        dashCool = Math.max(0, dashCool - dt);
+        if (!reduce() && before > 0.5 && dashCool <= 0.5) pulses.push({ r: 12, life: 1 });
+        if (!reduce() && before > 0.32 && dashCool <= 0.32) pulses.push({ r: 12, life: 1 });
+        if (!reduce() && before > 0.14 && dashCool <= 0.14) pulses.push({ r: 12, life: 1 });
+        if (dashCool === 0) syncSoul();
+      }
+      const edge = 10;
+      dashing = false;
+      if (freezeLeft > 0) {
+        dashLeft = 0;
+      } else if (dashLeft > 0) {
+        dashing = true;
+        dashLeft = Math.max(0, dashLeft - dt);
+        x = Math.min(innerWidth - edge, Math.max(edge, x + dashX * dashSpeed * dt));
+        y = Math.min(innerHeight - edge, Math.max(edge, y + dashY * dashSpeed * dt));
+        if (dashLeft === 0) syncSoul();
+      } else {
+        let dx = 0, dy = 0;
+        if (keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("a") || keys.has("A")) dx -= 1;
+        if (keys.has("ArrowRight") || keys.has("KeyD") || keys.has("d") || keys.has("D")) dx += 1;
+        if (keys.has("ArrowUp") || keys.has("KeyW") || keys.has("w") || keys.has("W")) dy -= 1;
+        if (keys.has("ArrowDown") || keys.has("KeyS") || keys.has("s") || keys.has("S")) dy += 1;
+        if (dx || dy) {
+          const n = Math.hypot(dx, dy);
+          faceX = dx / n;
+          faceY = dy / n;
+          x = Math.min(innerWidth - edge, Math.max(edge, x + faceX * speed * dt));
+          y = Math.min(innerHeight - edge, Math.max(edge, y + faceY * speed * dt));
+        }
       }
       soul.style.left = x + "px";
       soul.style.top = y + "px";
     }
     movePage(dt);
+    updateFoes(dt);
     collect();
+    if (playing && freezeLeft > 0) {
+      freezeLeft = Math.max(0, freezeLeft - dt);
+      if (freezeLeft === 0) {
+        graceLeft = 0.7;
+        syncSoul();
+      }
+    }
     drawBits(dt);
     raf = requestAnimationFrame(tick);
   }
@@ -643,6 +1284,18 @@
       setMute(!muted);
       return;
     }
+    if ((e.key === " " || e.code === "Space") && down) {
+      e.preventDefault();
+      if (!e.repeat && !spaceHeld) {
+        spaceHeld = true;
+        tryDash();
+      }
+      return;
+    }
+    if ((e.key === " " || e.code === "Space") && !down) {
+      spaceHeld = false;
+      return;
+    }
     if (down) {
       keys.add(e.key);
       if (e.code) keys.add(e.code);
@@ -663,6 +1316,20 @@
     best = Number(localStorage.getItem("egg-best") || 0);
     bits = [];
     words = [];
+    foes = [];
+    shots = [];
+    pulses = [];
+    spawnWait = 1.7;
+    spaceHeld = false;
+    dashCool = 0;
+    dashLeft = 0;
+    dashX = 0;
+    dashY = -1;
+    dashing = false;
+    faceX = 0;
+    faceY = -1;
+    freezeLeft = 0;
+    graceLeft = 0;
     lead = document.createElement("div");
     lead.id = "egg-lead";
     lead.setAttribute("aria-hidden", "true");
@@ -679,6 +1346,7 @@
     soul.className = "soul";
     soul.hidden = true;
     soul.setAttribute("aria-hidden", "true");
+    syncSoul();
     hud = document.createElement("div");
     hud.className = "hud";
     hud.hidden = true;
@@ -726,6 +1394,15 @@
     saving = false;
     keys.clear();
     bits = [];
+    foes = [];
+    shots = [];
+    pulses = [];
+    freezeLeft = 0;
+    graceLeft = 0;
+    dashLeft = 0;
+    dashCool = 0;
+    dashing = false;
+    spaceHeld = false;
     unwrapWords(shell);
     if (soul) soul.remove();
     if (hud) hud.remove();
@@ -745,7 +1422,10 @@
 
   addEventListener("keydown", (e) => onKey(e, true));
   addEventListener("keyup", (e) => onKey(e, false));
-  addEventListener("blur", () => keys.clear());
+  addEventListener("blur", () => {
+    keys.clear();
+    spaceHeld = false;
+  });
   addEventListener("resize", () => {
     if (!active) return;
     sizeFx();
